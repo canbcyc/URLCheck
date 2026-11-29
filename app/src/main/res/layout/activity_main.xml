@@ -64,60 +64,114 @@
             android:text="@string/sample_url" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
             <Button
                 style="?android:attr/buttonBarButtonStyle"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/padding"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/module"
+                android:drawableTop="@drawable/module"
                 android:drawablePadding="@dimen/smallPadding"
                 android:onClick="openModulesActivity"
-                android:paddingLeft="@dimen/padding"
-                android:paddingRight="@dimen/padding"
+                android:padding="@dimen/padding"
                 android:text="@string/a_modules" />
 
             <Button
                 style="?android:attr/buttonBarButtonStyle"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/smallPadding"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/automation"
+                android:drawableTop="@drawable/automation"
                 android:drawablePadding="@dimen/smallPadding"
                 android:onClick="openAutomations"
-                android:paddingLeft="@dimen/padding"
-                android:paddingRight="@dimen/padding"
+                android:padding="@dimen/padding"
                 android:text="@string/a_automations" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
             <Button
                 style="?android:attr/buttonBarButtonStyle"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/smallPadding"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/settings"
+                android:drawableTop="@drawable/palette"
+                android:drawablePadding="@dimen/smallPadding"
+                android:onClick="openTheme"
+                android:padding="@dimen/padding"
+                android:text="@string/a_theme" />
+
+            <Button
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/codec"
+                android:drawablePadding="@dimen/smallPadding"
+                android:onClick="openCodec"
+                android:padding="@dimen/padding"
+                android:text="@string/mCodec_name" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/swap"
+                android:drawablePadding="@dimen/smallPadding"
+                android:onClick="openInstances"
+                android:padding="@dimen/padding"
+                android:text="@string/mInst_name" />
+
+            <Button
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/code"
+                android:drawablePadding="@dimen/smallPadding"
+                android:onClick="openTemplates"
+                android:padding="@dimen/padding"
+                android:text="@string/mTpl_name" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/settings"
                 android:drawablePadding="@dimen/smallPadding"
                 android:onClick="openSettings"
-                android:paddingLeft="@dimen/padding"
-                android:paddingRight="@dimen/padding"
+                android:padding="@dimen/padding"
                 android:text="@string/a_settings" />
 
             <Button
                 style="?android:attr/buttonBarButtonStyle"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/smallPadding"
                 android:layout_weight="1"
-                android:drawableStart="@drawable/about"
+                android:drawableTop="@drawable/about"
                 android:drawablePadding="@dimen/smallPadding"
                 android:onClick="openAbout"
-                android:paddingLeft="@dimen/padding"
-                android:paddingRight="@dimen/padding"
+                android:padding="@dimen/padding"
                 android:text="@string/a_about" />
         </LinearLayout>
 

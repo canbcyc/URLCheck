@@ -403,4 +403,34 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
     <string name="mCodec_add">Ekle</string>
     <string name="mCodec_newHint">Yeni parça (https://, www., .com)</string>
 
+    <!-- Theme panel -->
+    <string name="a_theme">Tema renkleri</string>
+    <string name="spin_sepiaTheme">Sepya</string>
+    <string name="theme_use">%1$s temasını kullan</string>
+    <string name="theme_reset">Sıfırla</string>
+    <string name="theme_background">Arka plan</string>
+    <string name="theme_text">Metin</string>
+    <string name="theme_textDim">İkincil metin</string>
+    <string name="theme_accent">Vurgu (tuşlar, bağlantılar, anahtarlar)</string>
+    <string name="theme_bar">Üst çubuk</string>
+    <string name="theme_field">Giriş alanları</string>
+
+    <!-- Instances module -->
+    <string name="mInst_name">Instance yönlendirme</string>
+    <string name="mInst_desc">Bir bağlantının sitesini (x.com), içe aktardığın listedeki instance\'lardan biriyle (nitter.net) değiştirir. Metin dosyası (satır başına bir instance, istersen [site] başlıkları) veya json dosyası içe aktar. Site ve instance sayısında sınır yok.</string>
+    <string name="mInst_auto">Otomatik yönlendir</string>
+    <string name="mInst_random">Rastgele instance seç (kapalıysa ilkini seç)</string>
+    <string name="mInst_sourceHint">Listenin sitesi (x.com), dosyada başlık yoksa</string>
+    <string name="mInst_import">Liste içe aktar</string>
+    <string name="mInst_imported">İçe aktarıldı: %1$d site, %2$d instance</string>
+    <string name="mInst_error">Dosya içe aktarılamadı</string>
+    <string name="mInst_use">%1$s ile aç</string>
+
+    <!-- Templates module -->
+    <string name="mTpl_name">Link şablonları</string>
+    <string name="mTpl_desc" formatted="false">Sabit link parçaları ve değişken kısımlar. Değişkenleri süslü parantezle yaz: https://www.youtube.com/watch?v={id}. Yazdığın şeyi % ile kodlatmak için {isim:enc} kullan.</string>
+    <string name="mTpl_nameHint">İsim</string>
+    <string name="mTpl_patternHint">Şablon (https://site.com/{id})</string>
+    <string name="mTpl_apply">Linki oluştur</string>
+
 </resources>

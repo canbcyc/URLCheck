@@ -36,6 +36,9 @@
             android:name=".activities.SettingsActivity"
             android:configChanges="orientation|screenSize" />
         <activity
+            android:name=".activities.ThemeActivity"
+            android:configChanges="orientation|screenSize" />
+        <activity
             android:name=".activities.TutorialActivity"
             android:configChanges="orientation|screenSize" />
         <activity

@@ -66,6 +66,32 @@ public class MainActivity extends Activity {
         PackageUtils.startActivity(new Intent(this, ModulesActivity.class), R.string.toast_noApp, this);
     }
 
+    public void openTheme(View view) {
+        PackageUtils.startActivityForResult(
+                new Intent(this, ThemeActivity.class),
+                AndroidSettings.registerForReloading(resultCodeInjector, this),
+                R.string.toast_noApp,
+                this
+        );
+    }
+
+    public void openCodec(View view) {
+        openModule("codec");
+    }
+
+    public void openInstances(View view) {
+        openModule("instances");
+    }
+
+    public void openTemplates(View view) {
+        openModule("templates");
+    }
+
+    /** Opens the modules screen scrolled to a module */
+    private void openModule(String id) {
+        PackageUtils.startActivity(new Intent(this, ModulesActivity.class).putExtra(ModulesActivity.EXTRA_MODULE, id), R.string.toast_noApp, this);
+    }
+
     public void openAutomations(View view) {
         PackageUtils.startActivity(new Intent(this, AutomationActivity.class), R.string.toast_noApp, this);
     }
