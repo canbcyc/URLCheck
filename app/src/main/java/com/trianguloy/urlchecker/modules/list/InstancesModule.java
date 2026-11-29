@@ -30,7 +30,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Random;
-import java.util.function.Function;
+import com.trianguloy.urlchecker.utilities.methods.JavaUtils.Function;
 
 /**
  * Redirects links of a site (x.com) to one of the imported instances (nitter.net).
