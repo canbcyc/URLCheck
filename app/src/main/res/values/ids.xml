@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- marks a view already colored by the custom theme -->
+    <item name="tag_themed" type="id" />
+</resources>

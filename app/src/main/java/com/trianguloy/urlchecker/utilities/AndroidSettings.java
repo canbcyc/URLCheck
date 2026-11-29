@@ -19,6 +19,7 @@ public interface AndroidSettings {
         DEFAULT(0, R.string.deviceDefault),
         DARK(1, R.string.spin_darkTheme),
         LIGHT(2, R.string.spin_lightTheme),
+        SEPIA(3, R.string.spin_sepiaTheme),
         ;
 
         private final int id;
@@ -47,6 +48,12 @@ public interface AndroidSettings {
 
     /** Sets the theme (light/dark mode) to an activity */
     static void setTheme(Context activity, boolean dialog) {
+        setBaseTheme(activity, dialog);
+        if (activity instanceof Activity) ThemeApplier.install((Activity) activity, dialog);
+    }
+
+    /** Sets the base (framework) theme; the custom colors are applied later by {@link ThemeApplier} */
+    private static void setBaseTheme(Context activity, boolean dialog) {
         activity.setTheme(switch (THEME_PREF(activity).get()) {
             case DEFAULT -> {
                 if (!dialog && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -62,7 +69,7 @@ public interface AndroidSettings {
                     yield dialog ? R.style.DialogThemeDark : R.style.ActivityThemeDark;
             }
             case DARK -> dialog ? R.style.DialogThemeDark : R.style.ActivityThemeDark;
-            case LIGHT -> dialog ? R.style.DialogThemeLight : R.style.ActivityThemeLight;
+            case LIGHT, SEPIA -> dialog ? R.style.DialogThemeLight : R.style.ActivityThemeLight;
         });
     }
 

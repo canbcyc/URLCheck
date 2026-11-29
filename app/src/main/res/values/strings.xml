@@ -511,4 +511,34 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="mCodec_add">Add</string>
     <string name="mCodec_newHint">New part (https://, www., .com)</string>
 
+    <!-- Theme panel -->
+    <string name="a_theme">Theme colors</string>
+    <string name="spin_sepiaTheme">Sepia</string>
+    <string name="theme_use">Use the %1$s theme</string>
+    <string name="theme_reset">Reset</string>
+    <string name="theme_background">Background</string>
+    <string name="theme_text">Text</string>
+    <string name="theme_textDim">Secondary text</string>
+    <string name="theme_accent">Accent (buttons, links, switches)</string>
+    <string name="theme_bar">Top bar</string>
+    <string name="theme_field">Input fields</string>
+
+    <!-- Instances module -->
+    <string name="mInst_name">Instance redirect</string>
+    <string name="mInst_desc">Replaces the site of a link (x.com) with one of the instances from a list you import (nitter.net). Import a text file (one instance per line, optional [site] headers) or a json file. There is no limit of sites or instances.</string>
+    <string name="mInst_auto">Redirect automatically</string>
+    <string name="mInst_random">Pick a random instance (otherwise the first one)</string>
+    <string name="mInst_sourceHint">Site of the list (x.com), if the file has no header</string>
+    <string name="mInst_import">Import list</string>
+    <string name="mInst_imported">Imported: %1$d sites, %2$d instances</string>
+    <string name="mInst_error">Unable to import the file</string>
+    <string name="mInst_use">Open in %1$s</string>
+
+    <!-- Templates module -->
+    <string name="mTpl_name">Link templates</string>
+    <string name="mTpl_desc" formatted="false">Fixed link parts with variable parts. Write the variables between braces: https://www.youtube.com/watch?v={id}. Use {name:enc} to percent-encode what you type.</string>
+    <string name="mTpl_nameHint">Name</string>
+    <string name="mTpl_patternHint">Template (https://site.com/{id})</string>
+    <string name="mTpl_apply">Build link</string>
+
 </resources>

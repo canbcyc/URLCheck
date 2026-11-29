@@ -1,6 +1,7 @@
 package com.trianguloy.urlchecker.activities;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -12,6 +13,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.trianguloy.urlchecker.R;
+import com.trianguloy.urlchecker.fragments.ResultCodeInjector;
 import com.trianguloy.urlchecker.modules.AModuleConfig;
 import com.trianguloy.urlchecker.modules.AModuleData;
 import com.trianguloy.urlchecker.modules.ModuleManager;
@@ -36,6 +38,7 @@ public class ModulesActivity extends Activity {
     private LinearLayout list;
     private final Map<AModuleConfig, Switch> switches = new HashMap<>();
     private ListStringPref order;
+    private final ResultCodeInjector resultCodeInjector = new ResultCodeInjector();
 
     // ------------------- listeners -------------------
 
@@ -58,6 +61,42 @@ public class ModulesActivity extends Activity {
 
         // init buttons
         updateMovableButtons();
+
+        // optionally focus a module (from the main screen icons)
+        var focus = getIntent().getStringExtra(EXTRA_MODULE);
+        if (focus != null) focusModule(focus);
+    }
+
+    /** extra with the id of a module to scroll to and expand */
+    public static final String EXTRA_MODULE = "module";
+
+    /** Allows module configs to launch activities for result (like file pickers) */
+    public ResultCodeInjector getResultCodeInjector() {
+        return resultCodeInjector;
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (!resultCodeInjector.onActivityResult(requestCode, resultCode, data))
+            super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    /** Scrolls to a module and expands its description */
+    private void focusModule(String id) {
+        for (var i = 0; i < list.getChildCount(); i++) {
+            var child = list.getChildAt(i);
+            if (!id.equals(child.getTag())) continue;
+            var details = child.findViewById(R.id.details);
+            if (details.getVisibility() == View.GONE) child.findViewById(R.id.label).performClick();
+            // find the scroll container and scroll once laid out
+            android.view.ViewParent parent = list.getParent();
+            while (parent != null && !(parent instanceof android.widget.ScrollView)) parent = parent.getParent();
+            if (parent != null) {
+                var scroll = (android.widget.ScrollView) parent;
+                child.post(() -> scroll.scrollTo(0, child.getTop() + ((View) list.getParent()).getTop()));
+            }
+            return;
+        }
     }
 
     // method to inflate the options menu when
