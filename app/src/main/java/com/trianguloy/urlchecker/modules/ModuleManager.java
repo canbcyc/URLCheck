@@ -3,6 +3,7 @@ package com.trianguloy.urlchecker.modules;
 import android.content.Context;
 
 import com.trianguloy.urlchecker.modules.list.ChangeLogModule;
+import com.trianguloy.urlchecker.modules.list.CodecModule;
 import com.trianguloy.urlchecker.modules.list.ClearUrlModule;
 import com.trianguloy.urlchecker.modules.list.DebugModule;
 import com.trianguloy.urlchecker.modules.list.DrawerModule;
@@ -38,6 +39,7 @@ public class ModuleManager {
         // TODO: auto-load with reflection?
         modules.add(new LogModule());
         modules.add(new TextInputModule());
+        modules.add(new CodecModule());
 
         modules.add(new HistoryModule());
         modules.add(new StatusModule());

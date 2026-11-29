@@ -394,4 +394,13 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
     <string name="auto_rule_bitly">Bit.ly linklerini çöz</string>
     <string name="auto_ctabs">Ctabs\'ı etkinleştirir. Devre dışı bırakılmışsa \'ctabs\' düğmesine basmaya eşdeğerdir (gizli olsa bile).</string>
     <string name="auto_incognito">Gizli modu etkinleştirir. Devre dışı bırakılmışsa (gizli olsa bile) \'gizli\' düğmesine basmaya eşdeğerdir.</string>
+
+    <!-- Codec module -->
+    <string name="mCodec_name">Encode / Decode</string>
+    <string name="mCodec_desc" formatted="false">Encode bağlantıyı kısaltır: işaretli parçalar silinir, \'/\' %2F, \'.\' (dot) olur. Decode bağlantıyı https olarak geri kurar, alttaki tuşlar eksik parçaları (https://, www., .com...) yerlerine ekler. Encode sırasında silinecek parçaları işaretle:</string>
+    <string name="mCodec_decode">Decode</string>
+    <string name="mCodec_encode">Encode</string>
+    <string name="mCodec_add">Ekle</string>
+    <string name="mCodec_newHint">Yeni parça (https://, www., .com)</string>
+
 </resources>

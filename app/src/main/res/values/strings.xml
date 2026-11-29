@@ -503,4 +503,12 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="mChg_current">Current version: %s</string>
     <string name="mChg_view">View changes</string>
 
+    <!-- Codec module -->
+    <string name="mCodec_name">Encode / Decode</string>
+    <string name="mCodec_desc" formatted="false">Encode shortens the link: checked parts are removed, \'/\' becomes %2F and \'.\' becomes (dot). Decode restores it as an https link, and the buttons below insert the missing parts (https://, www., .com...) in their place. Checked parts are removed when encoding:</string>
+    <string name="mCodec_decode">Decode</string>
+    <string name="mCodec_encode">Encode</string>
+    <string name="mCodec_add">Add</string>
+    <string name="mCodec_newHint">New part (https://, www., .com)</string>
+
 </resources>
