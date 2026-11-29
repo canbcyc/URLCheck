@@ -5,11 +5,14 @@
     android:focusableInTouchMode="true"
     android:orientation="vertical">
 
-    <TextView
+    <EditText
         android:id="@+id/url"
-        style="@android:style/Widget.TextView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@null"
+        android:importantForAutofill="no"
+        android:inputType="textUri|textMultiLine"
+        android:imeOptions="actionDone"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
 
 </LinearLayout>

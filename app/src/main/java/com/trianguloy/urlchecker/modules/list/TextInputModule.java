@@ -3,22 +3,14 @@ package com.trianguloy.urlchecker.modules.list;
 import static android.graphics.Typeface.BOLD;
 import static android.graphics.Typeface.ITALIC;
 import static android.graphics.Typeface.MONOSPACE;
-import static android.text.InputType.TYPE_TEXT_VARIATION_URI;
-import static android.view.KeyEvent.ACTION_DOWN;
-import static android.view.KeyEvent.KEYCODE_ENTER;
-import static android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
-import static android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE;
-import static android.view.inputmethod.EditorInfo.IME_ACTION_DONE;
 
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
+import android.text.Editable;
 import android.text.Spannable;
-import android.text.SpannableStringBuilder;
+import android.text.TextWatcher;
 import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import com.trianguloy.urlchecker.R;
 import com.trianguloy.urlchecker.activities.ModulesActivity;
@@ -60,8 +52,7 @@ public class TextInputModule extends AModuleData {
 
 class TextInputDialog extends AModuleDialog {
 
-    private TextView txt_url;
-    private GenericPref.BoolPref monospacePref;
+    private EditText txt_url;
 
     public TextInputDialog(MainDialog dialog) {
         super(dialog);
@@ -74,72 +65,44 @@ class TextInputDialog extends AModuleDialog {
 
     @Override
     public void onInitialize(View views) {
-        monospacePref = TextInputModule.MONOSPACE_PREF(getActivity());
-
         txt_url = views.findViewById(R.id.url);
-        if (monospacePref.get()) {
+        if (TextInputModule.MONOSPACE_PREF(getActivity()).get()) {
             txt_url.setTypeface(MONOSPACE);
         }
 
-        // Show fullscreen editor with the cursor in the clicked position when clicked
-        AndroidUtils.setOnClickWithPositionListener(txt_url, cursor -> showEditor(txt_url.getOffsetForPosition(cursor.first, cursor.second)));
-
-        // Show fullscreen editor with everything selected when long clicked
-        txt_url.setOnLongClickListener(v -> {
-            showEditor(-1);
-            return true;
-        });
-    }
-
-    /**
-     * Show a popup editor for the url text.
-     * The cursor is placed at [position], or everything is selected if position is negative
-     */
-    public void showEditor(int position) {
-        // init view
-        var editText = new EditText(getActivity());
-        editText.setText(getUrl());
-        editText.setImeOptions(IME_ACTION_DONE);
-        editText.setInputType(TYPE_TEXT_VARIATION_URI);
-        editText.setSingleLine(false);
-        if (monospacePref.get()) editText.setTypeface(MONOSPACE);
-        if (position >= 0) editText.setSelection(position);
-        else editText.setSelection(0, editText.length());
-        editText.requestFocus();
-
-        // init dialog
-        DialogInterface.OnClickListener accept = (d, w) -> setUrl(new UrlData(editText.getText().toString()).disableUpdates());
-        var dialog = new AlertDialog.Builder(getActivity())
-                .setView(editText)
-                .setPositiveButton(android.R.string.ok, accept)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setCancelable(true)
-                .create();
-
-        // resize with keyboard
-        if (dialog.getWindow() != null) dialog.getWindow().setSoftInputMode(SOFT_INPUT_STATE_VISIBLE | SOFT_INPUT_ADJUST_RESIZE);
-
-        // accept on done/enter
-        editText.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == IME_ACTION_DONE || (event.getAction() == ACTION_DOWN && event.getKeyCode() == KEYCODE_ENTER)) {
-                accept.onClick(null, 0);
-                dialog.dismiss();
-                return true;
+        // edit inline (no popup): every change is applied as the new url
+        txt_url.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
-            return false;
-        });
 
-        // show
-        dialog.show();
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                var text = s.toString();
+                if (!text.equals(getUrl())) setUrl(new UrlData(text).disableUpdates());
+            }
+        });
     }
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
-        txt_url.setText(getSpannableUriText(urlData.url));
+        var current = txt_url.getText();
+        // only replace the text if it changed (keeps the cursor and the keyboard while typing)
+        if (!current.toString().equals(urlData.url)) {
+            txt_url.setText(urlData.url);
+            current = txt_url.getText();
+            txt_url.setSelection(current.length());
+        }
+        applySpans(current, urlData.url);
     }
 
-    private CharSequence getSpannableUriText(String rawUri) {
-        var str = new SpannableStringBuilder(rawUri);
+    /** bold host, italic query+fragment (reapplied in place, so typing is not interrupted) */
+    private void applySpans(Spannable str, String rawUri) {
+        for (var span : str.getSpans(0, str.length(), StyleSpan.class)) str.removeSpan(span);
 
         // bold host
         try {
@@ -170,8 +133,6 @@ class TextInputDialog extends AModuleDialog {
         } catch (Exception e) {
             AndroidUtils.assertError("Unable to set query+fragment as italic", e);
         }
-
-        return str;
     }
 }
 
