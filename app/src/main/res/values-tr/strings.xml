@@ -417,7 +417,7 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
 
     <!-- Instances module -->
     <string name="mInst_name">Instance yönlendirme</string>
-    <string name="mInst_desc">Bir bağlantının sitesini (x.com), içe aktardığın listedeki instance\'lardan biriyle (nitter.net) değiştirir. Metin dosyası (satır başına bir instance, istersen [site] başlıkları) veya json dosyası içe aktar. Site ve instance sayısında sınır yok.</string>
+    <string name="mInst_desc" formatted="false">Bir bağlantının sitesini (x.com), içe aktardığın listedeki instance\'lardan biriyle (nitter.net) değiştirir. Metin veya json dosyası içe aktar. Metinde her liste bir başlık satırıyla başlar, ardından satır başına bir instance gelir. Başlık: [x.com], @x.com veya # https://www.x.com. Listeleri --- satırıyla ayırabilirsin. Json: {"x.com": ["nitter.net"]}. Başlıksız dosya, aşağıdaki Site alanını veya dosya adını kullanır. Instance\'ta şema olabilir (https://nitter.net). Site ve instance sayısında sınır yok.</string>
     <string name="mInst_auto">Otomatik yönlendir</string>
     <string name="mInst_random">Rastgele instance seç (kapalıysa ilkini seç)</string>
     <string name="mInst_sourceHint">Listenin sitesi (x.com), dosyada başlık yoksa</string>
@@ -432,5 +432,23 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
     <string name="mTpl_nameHint">İsim</string>
     <string name="mTpl_patternHint">Şablon (https://site.com/{id})</string>
     <string name="mTpl_apply">Linki oluştur</string>
+
+    <string name="theme_barText">Üst çubuk metni</string>
+    <string name="theme_button">Tuş arka planı</string>
+    <string name="theme_buttonText">Tuş metni</string>
+    <string name="theme_divider">Ayraçlar ve çerçeveler</string>
+    <string name="theme_icon">İkonlar</string>
+    <string name="theme_groupApp">Uygulama ekranları</string>
+    <string name="theme_groupDialog">Link penceresi</string>
+    <string name="theme_dialogHint">Link alınca açılan pencere. Değişiklikler pencere bir sonraki açılışında uygulanır.</string>
+
+    <!-- Macros module -->
+    <string name="mMac_name">Makrolar</string>
+    <string name="mMac_desc" formatted="false">Makro bazı linkleri tanır ve eşleşen her linkte aynı adımları çalıştırır. Eşleşme: bir site (youtube.com, alt alan adları da) veya * içeren bir kalıp (youtube.com/watch*). Adımlar, satır başına bir tane:\nreplace A => B\nregex KALIP => YERİNE\nremove-param utm_*\nset-param hl=en\nstrip-query / strip-fragment\nscheme https\nhost nitter.net\nadd-prefix www. / remove-prefix www.\nadd-suffix .com / remove-suffix .com\ndecode / encode\ninstance\n# yorum\nKayıtlı makroyu düzenlemek için ona dokun. ⚡ otomatik çalıştığını gösterir.</string>
+    <string name="mMac_matchHint">Tanınacak linkler (youtube.com veya youtube.com/watch*)</string>
+    <string name="mMac_stepsHint">Adımlar, satır başına bir tane (remove-param utm_*)</string>
+    <string name="mMac_auto">Otomatik çalıştır</string>
+    <string name="mMac_save">Kaydet</string>
+    <string name="mMac_invalid">Geçersiz adım, satır %1$s</string>
 
 </resources>

@@ -11,6 +11,7 @@ import com.trianguloy.urlchecker.modules.list.FlagsModule;
 import com.trianguloy.urlchecker.modules.list.HistoryModule;
 import com.trianguloy.urlchecker.modules.list.HostsModule;
 import com.trianguloy.urlchecker.modules.list.InstancesModule;
+import com.trianguloy.urlchecker.modules.list.MacrosModule;
 import com.trianguloy.urlchecker.modules.list.TemplatesModule;
 import com.trianguloy.urlchecker.modules.list.LogModule;
 import com.trianguloy.urlchecker.modules.list.OpenModule;
@@ -44,6 +45,7 @@ public class ModuleManager {
         modules.add(new CodecModule());
         modules.add(new InstancesModule());
         modules.add(new TemplatesModule());
+        modules.add(new MacrosModule());
 
         modules.add(new HistoryModule());
         modules.add(new StatusModule());

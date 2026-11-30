@@ -525,7 +525,7 @@ This is an advanced version of the 'Queries Remover' module."</string>
 
     <!-- Instances module -->
     <string name="mInst_name">Instance redirect</string>
-    <string name="mInst_desc">Replaces the site of a link (x.com) with one of the instances from a list you import (nitter.net). Import a text file (one instance per line, optional [site] headers) or a json file. There is no limit of sites or instances.</string>
+    <string name="mInst_desc" formatted="false">Replaces the site of a link (x.com) with one of the instances from a list you import (nitter.net). Import a text file or a json file. Text: a header line starts each list, then one instance per line. Header: [x.com], @x.com or # https://www.x.com. Lists can be separated with a --- line. Json: {"x.com": ["nitter.net"]}. A file without headers uses the Site field below, or its file name. Instances can have a scheme (https://nitter.net). No limit of sites or instances.</string>
     <string name="mInst_auto">Redirect automatically</string>
     <string name="mInst_random">Pick a random instance (otherwise the first one)</string>
     <string name="mInst_sourceHint">Site of the list (x.com), if the file has no header</string>
@@ -540,5 +540,23 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="mTpl_nameHint">Name</string>
     <string name="mTpl_patternHint">Template (https://site.com/{id})</string>
     <string name="mTpl_apply">Build link</string>
+
+    <string name="theme_barText">Top bar text</string>
+    <string name="theme_button">Button background</string>
+    <string name="theme_buttonText">Button text</string>
+    <string name="theme_divider">Dividers and frames</string>
+    <string name="theme_icon">Icons</string>
+    <string name="theme_groupApp">App screens</string>
+    <string name="theme_groupDialog">Link window</string>
+    <string name="theme_dialogHint">The window that opens when you receive a link. Changes are applied the next time it opens.</string>
+
+    <!-- Macros module -->
+    <string name="mMac_name">Macros</string>
+    <string name="mMac_desc" formatted="false">A macro recognizes some links and runs the same steps on every link that matches. Match: a site (youtube.com, also its subdomains) or a pattern with * (youtube.com/watch*). Steps, one per line:\nreplace A => B\nregex PATTERN => REPLACEMENT\nremove-param utm_*\nset-param hl=en\nstrip-query / strip-fragment\nscheme https\nhost nitter.net\nadd-prefix www. / remove-prefix www.\nadd-suffix .com / remove-suffix .com\ndecode / encode\ninstance\n# comment\nTap a saved macro to edit it. ⚡ means it runs automatically.</string>
+    <string name="mMac_matchHint">Links to recognize (youtube.com or youtube.com/watch*)</string>
+    <string name="mMac_stepsHint">Steps, one per line (remove-param utm_*)</string>
+    <string name="mMac_auto">Run automatically</string>
+    <string name="mMac_save">Save</string>
+    <string name="mMac_invalid">Invalid step, line %1$s</string>
 
 </resources>
