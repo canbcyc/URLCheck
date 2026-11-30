@@ -36,6 +36,11 @@
             android:name=".activities.SettingsActivity"
             android:configChanges="orientation|screenSize" />
         <activity
+            android:name=".activities.CrashActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":crash" />
+        <activity
             android:name=".activities.ThemeActivity"
             android:configChanges="orientation|screenSize" />
         <activity

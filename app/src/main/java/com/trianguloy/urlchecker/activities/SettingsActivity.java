@@ -19,6 +19,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Switch;
 
+import com.trianguloy.urlchecker.BuildConfig;
 import com.trianguloy.urlchecker.R;
 import com.trianguloy.urlchecker.fragments.BrowserButtonsFragment;
 import com.trianguloy.urlchecker.fragments.ResultCodeInjector;
@@ -191,7 +192,7 @@ public class SettingsActivity extends Activity {
     private void configureProcessUrl() {
         var processUrlSwitch = this.<Switch>findViewById(R.id.processUrl);
         var packageManager = getPackageManager();
-        var processUrlComponent = new ComponentName(this, getPackageName() + ".processUrl");
+        var processUrlComponent = new ComponentName(getPackageName(), BuildConfig.class.getPackage().getName() + ".processUrl");
 
         processUrlSwitch.setChecked(packageManager.getComponentEnabledSetting(processUrlComponent) == COMPONENT_ENABLED_STATE_DEFAULT);
 
