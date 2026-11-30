@@ -48,6 +48,7 @@ public interface AndroidSettings {
 
     /** Sets the theme (light/dark mode) to an activity */
     static void setTheme(Context activity, boolean dialog) {
+        CrashReporter.install(activity);
         setBaseTheme(activity, dialog);
         if (activity instanceof Activity) ThemeApplier.install((Activity) activity, dialog);
     }

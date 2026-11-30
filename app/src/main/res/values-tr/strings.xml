@@ -451,4 +451,15 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
     <string name="mMac_save">Kaydet</string>
     <string name="mMac_invalid">Geçersiz adım, satır %1$s</string>
 
+    <!-- Attribution (CC BY 4.0) -->
+    <string name="txt_attribution" formatted="false">TrianguloY\'nun URLCheck uygulamasına dayanır: https://github.com/TrianguloY/URLCheck\nCC BY 4.0 lisanslıdır: https://creativecommons.org/licenses/by/4.0/\nDeğişiklikler: özel temalar ve renkler, encode/decode, instance yönlendirme, link şablonları ve makrolar.</string>
+
+    <!-- Crash screen -->
+    <string name="crash_title">Uygulama çöktü</string>
+    <string name="crash_desc">Bu metni kopyalayıp geliştiriciye gönder.</string>
+    <string name="crash_copy">Kopyala</string>
+    <string name="crash_share">Paylaş</string>
+    <string name="crash_close">Kapat</string>
+    <string name="crash_copied">Kopyalandı</string>
+
 </resources>
