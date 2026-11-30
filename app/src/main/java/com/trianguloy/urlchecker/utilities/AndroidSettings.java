@@ -56,11 +56,6 @@ public interface AndroidSettings {
     private static void setBaseTheme(Context activity, boolean dialog) {
         activity.setTheme(switch (THEME_PREF(activity).get()) {
             case DEFAULT -> {
-                if (!dialog && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    // is dayNight different to manually choosing dark or light? no idea, but it exists so...
-                    yield R.style.ActivityThemeDayNight;
-                }
-
                 // explicit light mode (uiMode=NIGHT_NO)
                 // dark mode or device default
                 if ((activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO)

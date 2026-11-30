@@ -21,6 +21,7 @@ import com.trianguloy.urlchecker.R;
 import com.trianguloy.urlchecker.utilities.AndroidSettings;
 import com.trianguloy.urlchecker.utilities.ThemeApplier;
 import com.trianguloy.urlchecker.utilities.ThemeColors;
+import com.trianguloy.urlchecker.utilities.ThemeColors.Group;
 import com.trianguloy.urlchecker.utilities.ThemeColors.Slot;
 import com.trianguloy.urlchecker.utilities.methods.AndroidUtils;
 import com.trianguloy.urlchecker.utilities.methods.LocaleUtils;
@@ -29,6 +30,7 @@ import com.trianguloy.urlchecker.utilities.methods.LocaleUtils;
 public class ThemeActivity extends Activity {
 
     private String editing;
+    private Group group = Group.APP;
     private LinearLayout box;
 
     @Override
@@ -114,13 +116,34 @@ public class ThemeActivity extends Activity {
         });
         box.addView(use);
 
+        // group selector (app screens / the window that opens when a link is received)
+        var groups = new LinearLayout(this);
+        for (var g : Group.values()) {
+            var b = new Button(this, null, android.R.attr.buttonBarButtonStyle);
+            b.setText(g.name);
+            b.setTypeface(null, g == group ? Typeface.BOLD : Typeface.NORMAL);
+            b.setOnClickListener(v -> {
+                group = g;
+                build();
+            });
+            groups.addView(b, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        }
+        box.addView(groups);
+
+        if (group == Group.DIALOG) {
+            var hint = new TextView(this);
+            hint.setText(R.string.theme_dialogHint);
+            box.addView(hint);
+        }
+
         // slots
         for (var slot : Slot.values()) addSlot(slot);
     }
 
     private void addSlot(Slot slot) {
-        var pref = ThemeColors.pref(this, editing, slot);
+        var pref = ThemeColors.pref(this, editing, group, slot);
         var theme = editing;
+        var slotGroup = group;
 
         var label = new TextView(this);
         label.setText(slot.name);
@@ -146,7 +169,7 @@ public class ThemeActivity extends Activity {
         row.addView(reset);
         box.addView(row);
 
-        swatch.setBackgroundColor(ThemeColors.color(this, theme, slot));
+        swatch.setBackgroundColor(ThemeColors.color(this, theme, slotGroup, slot));
         hex.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -164,7 +187,7 @@ public class ThemeActivity extends Activity {
                 pref.set(text.startsWith("#") ? text.toUpperCase() : "#" + text.toUpperCase());
                 swatch.setBackgroundColor(color);
                 // live preview if this is the theme in use
-                if (theme.equals(ThemeColors.activeTheme(ThemeActivity.this)))
+                if (slotGroup == Group.APP && theme.equals(ThemeColors.activeTheme(ThemeActivity.this)))
                     ThemeApplier.apply(ThemeActivity.this, true, false);
             }
         });

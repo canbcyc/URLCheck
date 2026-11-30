@@ -11,12 +11,14 @@ import java.util.Set;
 /**
  * Pure-java (no android dependencies) logic of the instances module.
  * <p>
- * Text format of an instance list file:
+ * Text format of an instance list file (all of these can be mixed):
  * <pre>
- * [x.com]            (or @x.com) starts the list of a site
- * nitter.net
+ * [x.com]                  starts the list of a site (also "@x.com" or "# https://www.x.com")
+ * nitter.net               one instance per line (with or without scheme)
  * https://xcancel.com
+ * ---                      optional separator between lists
  * // comment
+ * # a comment             ("# " followed by something that is not a site is a comment)
  * </pre>
  * Without any header the whole file belongs to a single, caller-provided site.
  */
@@ -42,20 +44,37 @@ public class InstanceFormat {
             var line = rawLine.trim();
             if (line.isEmpty() || line.startsWith("//")) continue;
 
-            if (line.startsWith("[") && line.endsWith("]")) {
+            if (line.matches("-{3,}")) {
+                // separator: the next list needs its own header
+                current = "";
+            } else if (line.startsWith("[") && line.endsWith("]")) {
                 current = normalizeSource(line.substring(1, line.length() - 1));
+            } else if (line.startsWith("#")) {
+                var header = line.substring(1).trim();
+                // "# site" is a header, any other "# ..." is a comment
+                if (looksLikeSite(header)) current = normalizeSource(header);
             } else if (line.startsWith("@")) {
                 current = normalizeSource(line.substring(1));
             } else {
                 var instance = cleanInstance(line);
                 if (instance.isEmpty() || current.isEmpty()) continue;
-                result.computeIfAbsent(current, k -> new LinkedHashSet<>()).add(instance);
+                var set = result.get(current);
+                if (set == null) {
+                    set = new LinkedHashSet<>();
+                    result.put(current, set);
+                }
+                set.add(instance);
             }
         }
 
         var out = new LinkedHashMap<String, List<String>>();
         for (var entry : result.entrySet()) out.put(entry.getKey(), new ArrayList<>(entry.getValue()));
         return out;
+    }
+
+    /** a single word with a dot or a scheme, like "x.com" or "https://www.x.com" */
+    private static boolean looksLikeSite(String text) {
+        return !text.isEmpty() && !text.matches(".*\\s.*") && (text.contains(".") || text.contains("://"));
     }
 
     /** Trims and removes trailing slashes */

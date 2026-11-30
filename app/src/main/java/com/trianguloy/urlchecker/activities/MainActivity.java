@@ -87,6 +87,10 @@ public class MainActivity extends Activity {
         openModule("templates");
     }
 
+    public void openMacros(View view) {
+        openModule("macros");
+    }
+
     /** Opens the modules screen scrolled to a module */
     private void openModule(String id) {
         PackageUtils.startActivity(new Intent(this, ModulesActivity.class).putExtra(ModulesActivity.EXTRA_MODULE, id), R.string.toast_noApp, this);

@@ -46,6 +46,18 @@ public class InstancesModule extends AModuleData {
         return new BoolPref("inst_random", true, cntx);
     }
 
+    /** An instance for the url (random or first, depending on the setting), or null if there is none */
+    public static String pick(Context cntx, String url) {
+        var store = new InstanceStore(cntx);
+        var host = InstanceFormat.hostOf(url);
+        var source = InstanceFormat.findSource(store.sources(), host);
+        if (source == null) return null;
+        var instances = store.load(source);
+        if (instances.isEmpty()) return null;
+        if (!RANDOM_PREF(cntx).get()) return instances.get(0);
+        return instances.get(new Random().nextInt(instances.size()));
+    }
+
     @Override
     public String getId() {
         return "instances";

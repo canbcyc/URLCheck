@@ -7,26 +7,50 @@ import android.graphics.Color;
 import com.trianguloy.urlchecker.R;
 import com.trianguloy.urlchecker.utilities.generics.GenericPref.StringPref;
 
-/** The user-editable colors of the 3 themes (dark, light, sepia) */
+/**
+ * The user-editable colors: 3 themes (dark, light, sepia) x 2 groups (the app screens, and the window that opens
+ * when a link is received) x {@link Slot} colors.
+ */
 public final class ThemeColors {
 
     private ThemeColors() {
     }
 
-    /** Each editable color of a theme */
+    /** Each part of the interface that can be colored */
     public enum Slot {
         BACKGROUND("background", R.string.theme_background),
         TEXT("text", R.string.theme_text),
         TEXT_DIM("textdim", R.string.theme_textDim),
         ACCENT("accent", R.string.theme_accent),
         BAR("bar", R.string.theme_bar),
-        FIELD("field", R.string.theme_field);
+        BAR_TEXT("bartext", R.string.theme_barText),
+        FIELD("field", R.string.theme_field),
+        BUTTON("button", R.string.theme_button),
+        BUTTON_TEXT("buttontext", R.string.theme_buttonText),
+        DIVIDER("divider", R.string.theme_divider),
+        ICON("icon", R.string.theme_icon);
 
         public final String id;
         public final int name;
 
         Slot(String id, int name) {
             this.id = id;
+            this.name = name;
+        }
+    }
+
+    /** Where the colors apply */
+    public enum Group {
+        /** the activities (main screen, settings, modules...) */
+        APP("", R.string.theme_groupApp),
+        /** the window that opens when a link is received */
+        DIALOG("dlg_", R.string.theme_groupDialog);
+
+        public final String prefix;
+        public final int name;
+
+        Group(String prefix, int name) {
+            this.prefix = prefix;
             this.name = name;
         }
     }
@@ -40,11 +64,11 @@ public final class ThemeColors {
     private static String[] defaults(String theme) {
         switch (theme) {
             case LIGHT:
-                return new String[]{"#F5F5F5", "#212121", "#666666", "#10A7B5", "#DDDDDD", "#BBBBBB"};
+                return new String[]{"#F5F5F5", "#212121", "#666666", "#10A7B5", "#DDDDDD", "#212121", "#9E9E9E", "#DDDDDD", "#212121", "#CCCCCC", "#3D4147"};
             case SEPIA:
-                return new String[]{"#E4D5C3", "#3B2F1E", "#6B5B45", "#9C121B", "#E9D8AC", "#B8A58A"};
+                return new String[]{"#E4D5C3", "#3B2F1E", "#6B5B45", "#9C121B", "#E9D8AC", "#3B2F1E", "#B8A58A", "#E9D8AC", "#3B2F1E", "#C9B79B", "#6B5B45"};
             default:
-                return new String[]{"#22262B", "#DDDDDD", "#9AA0A6", "#10A7B5", "#3D4147", "#3D4147"};
+                return new String[]{"#22262B", "#DDDDDD", "#9AA0A6", "#10A7B5", "#3D4147", "#DDDDDD", "#6B7178", "#3D4147", "#DDDDDD", "#4A5057", "#10A7B5"};
         }
     }
 
@@ -59,8 +83,9 @@ public final class ThemeColors {
         return defaults(theme)[slot.ordinal()];
     }
 
-    public static StringPref pref(Context cntx, String theme, Slot slot) {
-        return new StringPref("theme_" + theme + "_" + slot.id, defaultHex(theme, slot), cntx);
+    public static StringPref pref(Context cntx, String theme, Group group, Slot slot) {
+        // the app group keeps the key names of the first version
+        return new StringPref("theme_" + theme + "_" + group.prefix + slot.id, defaultHex(theme, slot), cntx);
     }
 
     /** Parses "#RRGGBB", "RRGGBB" or "#AARRGGBB". Returns null if invalid */
@@ -77,8 +102,8 @@ public final class ThemeColors {
     }
 
     /** The color of a slot (the default if the saved one is invalid) */
-    public static int color(Context cntx, String theme, Slot slot) {
-        var parsed = parse(pref(cntx, theme, slot).get());
+    public static int color(Context cntx, String theme, Group group, Slot slot) {
+        var parsed = parse(pref(cntx, theme, group, slot).get());
         return parsed != null ? parsed : parse(defaultHex(theme, slot));
     }
 
@@ -95,10 +120,5 @@ public final class ThemeColors {
                 var night = cntx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
                 return night == Configuration.UI_MODE_NIGHT_NO ? LIGHT : DARK;
         }
-    }
-
-    /** true if the theme should use the light base (dark text) */
-    public static boolean isLightBase(String theme) {
-        return !DARK.equals(theme);
     }
 }
