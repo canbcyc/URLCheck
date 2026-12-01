@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="app">#004D57</color>
+    <!-- fixed accent of the themes (do not use @color/app there, in v21+ it follows the theme accent) -->
+    <color name="accent_fixed">#10A7B5</color>
     <color name="good">#804CAF50</color>
     <color name="warning">#80FF9800</color>
     <color name="bad">#80E91E63</color>
