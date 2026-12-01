@@ -2,4 +2,8 @@
 <resources>
     <!-- marks a view already colored by the custom theme -->
     <item name="tag_themed" type="id" />
+    <!-- a view that the theme must not color (color previews) -->
+    <item name="tag_skip_theme" type="id" />
+    <!-- the font last applied to a text view -->
+    <item name="tag_font" type="id" />
 </resources>

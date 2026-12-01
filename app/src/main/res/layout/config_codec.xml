@@ -9,6 +9,19 @@
         android:layout_height="wrap_content"
         android:text="@string/mCodec_desc" />
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/mCodec_extLabel" />
+
+    <EditText
+        android:id="@+id/extensions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAutofill="no"
+        android:inputType="text" />
+
     <LinearLayout
         android:id="@+id/list"
         android:layout_width="match_parent"

@@ -42,6 +42,11 @@ public class CodecModule extends AModuleData {
         return new ListStringPref("codec_checked", ";", DEFAULT_CHECKED, cntx);
     }
 
+    /** file extensions whose dot is removed when encoding and restored when decoding */
+    public static ListStringPref EXT_PREF(Context cntx) {
+        return new ListStringPref("codec_ext", ";", UrlCodec.DEFAULT_EXTENSIONS, cntx);
+    }
+
     @Override
     public String getId() {
         return "codec";
@@ -70,6 +75,7 @@ class CodecDialog extends AModuleDialog {
     private LinearLayout parts;
     private List<String> items;
     private List<String> checked;
+    private List<String> extensions = UrlCodec.DEFAULT_EXTENSIONS;
 
     public CodecDialog(MainDialog dialog) {
         super(dialog);
@@ -86,8 +92,8 @@ class CodecDialog extends AModuleDialog {
         btnEncode = views.findViewById(R.id.encode);
         parts = views.findViewById(R.id.parts);
 
-        btnDecode.setOnClickListener(v -> setUrl(new UrlData(UrlCodec.decode(getUrl())).disableUpdates()));
-        btnEncode.setOnClickListener(v -> setUrl(new UrlData(UrlCodec.encode(getUrl(), checked)).disableUpdates()));
+        btnDecode.setOnClickListener(v -> setUrl(new UrlData(UrlCodec.decode(getUrl(), extensions)).disableUpdates()));
+        btnEncode.setOnClickListener(v -> setUrl(new UrlData(UrlCodec.encode(getUrl(), checked, extensions)).disableUpdates()));
     }
 
     @Override
@@ -95,6 +101,7 @@ class CodecDialog extends AModuleDialog {
         // reload the prefs (they may change from the config)
         items = UrlCodec.clean(CodecModule.ITEMS_PREF(getActivity()).get());
         checked = UrlCodec.clean(CodecModule.CHECKED_PREF(getActivity()).get());
+        extensions = UrlCodec.clean(CodecModule.EXT_PREF(getActivity()).get());
     }
 
     @Override
@@ -154,6 +161,26 @@ class CodecConfig extends AModuleConfig {
         itemsPref = CodecModule.ITEMS_PREF(getActivity());
         checkedPref = CodecModule.CHECKED_PREF(getActivity());
         list = views.findViewById(R.id.list);
+
+        var ext = views.<EditText>findViewById(R.id.extensions);
+        var extPref = CodecModule.EXT_PREF(getActivity());
+        ext.setText(String.join(",", UrlCodec.clean(extPref.get())));
+        ext.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            public void afterTextChanged(android.text.Editable e) {
+                var parts = new ArrayList<String>();
+                for (var part : e.toString().split("[,;\\s]+")) {
+                    var t = part.trim().replace(".", "");
+                    if (!t.isEmpty()) parts.add(t);
+                }
+                extPref.set(parts);
+            }
+        });
 
         var edit = views.<EditText>findViewById(R.id.new_item);
         views.findViewById(R.id.add).setOnClickListener(v -> {

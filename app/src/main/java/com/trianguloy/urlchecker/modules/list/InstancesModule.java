@@ -70,7 +70,7 @@ public class InstancesModule extends AModuleData {
 
     @Override
     public boolean isEnabledByDefault() {
-        return false;
+        return true;
     }
 
     @Override

@@ -8,13 +8,14 @@ import java.util.regex.Pattern;
 /**
  * Pure-java (no android dependencies) logic of the codec module.
  * <p>
- * encode: removes the selected parts, then "/" -> "%2F" and "." -> "(dot)"
- * https://www.example.com/folder/file.html -> example%2Ffolder%2Ffile(dot)html
+ * encode: removes the selected parts, then "/" -> "%2F", and the dot of a file extension (html, php, aspx...) is removed
+ * https://www.example.com/folder/file.html -> example.com%2Ffolder%2Ffilehtml
  * <p>
- * decode: the opposite, and adds "https://" if there is no scheme
- * example%2Ffolder%2Ffile(dot)html -> https://example/folder/file.html
+ * decode: the opposite: a final "html"/"php"/"aspx" gets its dot back, and "https://" is added if there is no scheme
+ * example.com%2Ffolder%2Ffilehtml -> https://example.com/folder/file.html
+ * (the old "(dot)" format is still decoded)
  * <p>
- * To keep decode(encode(x)) lossless, literal "%" is written as "%25" and a literal "(dot)" as "%28dot)".
+ * To keep decode(encode(x)) lossless, literal "%" is written as "%25".
  */
 public class UrlCodec {
 
@@ -22,6 +23,8 @@ public class UrlCodec {
     private static final String DOT = "(dot)";
     private static final String PERCENT = "%25";
     private static final String OPEN = "%28";
+
+    public static final List<String> DEFAULT_EXTENSIONS = java.util.Arrays.asList("html", "php", "aspx");
 
     private static final Pattern HAS_SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*://.*", Pattern.DOTALL);
 
@@ -54,6 +57,11 @@ public class UrlCodec {
 
     /** @param removals parts to remove (case-insensitive). Mixed kinds are allowed */
     public static String encode(String url, List<String> removals) {
+        return encode(url, removals, DEFAULT_EXTENSIONS);
+    }
+
+    /** @param extensions file extensions whose dot is removed (only at the end of the path) */
+    public static String encode(String url, List<String> removals, List<String> extensions) {
         var scheme = "";
         var rest = url;
         // scheme
@@ -94,7 +102,41 @@ public class UrlCodec {
             }
         }
 
-        return escape(scheme + userinfo + host + port + tail);
+        return escape(scheme + userinfo + host + port + dropExtensionDot(tail, extensions));
+    }
+
+    /** "/a/file.html?x=1" -> "/a/filehtml?x=1" */
+    private static String dropExtensionDot(String tail, List<String> extensions) {
+        var pathEnd = indexOfAny(tail, "?#", 0);
+        if (pathEnd == -1) pathEnd = tail.length();
+        var path = tail.substring(0, pathEnd);
+        var slash = path.lastIndexOf('/');
+        var name = path.substring(slash + 1);
+        for (var ext : extensions) {
+            var e = ext.trim();
+            if (e.isEmpty()) continue;
+            var dotExt = "." + e;
+            if (name.length() > dotExt.length() && endsWithIgnoreCase(name, dotExt)) {
+                return path.substring(0, path.length() - dotExt.length()) + path.substring(path.length() - e.length()) + tail.substring(pathEnd);
+            }
+        }
+        return tail;
+    }
+
+    /** "/a/filehtml?x=1" -> "/a/file.html?x=1" */
+    private static String restoreExtensionDot(String text, List<String> extensions) {
+        var pathEnd = indexOfAny(text, "?#", 0);
+        if (pathEnd == -1) pathEnd = text.length();
+        var path = text.substring(0, pathEnd);
+        var name = path.substring(path.lastIndexOf('/') + 1);
+        for (var ext : extensions) {
+            var e = ext.trim();
+            if (e.isEmpty()) continue;
+            if (name.length() > e.length() && endsWithIgnoreCase(name, e) && name.charAt(name.length() - e.length() - 1) != '.') {
+                return path.substring(0, path.length() - e.length()) + "." + path.substring(path.length() - e.length()) + text.substring(pathEnd);
+            }
+        }
+        return text;
     }
 
     private static String escape(String text) {
@@ -102,7 +144,6 @@ public class UrlCodec {
         for (var i = 0; i < text.length(); i++) {
             var c = text.charAt(i);
             if (c == '/') sb.append(SLASH);
-            else if (c == '.') sb.append(DOT);
             else if (c == '%') sb.append(PERCENT);
             else if (c == '(' && text.startsWith(DOT, i)) sb.append(OPEN);
             else sb.append(c);
@@ -113,6 +154,10 @@ public class UrlCodec {
     // ------------------- decode -------------------
 
     public static String decode(String text) {
+        return decode(text, DEFAULT_EXTENSIONS);
+    }
+
+    public static String decode(String text, List<String> extensions) {
         var sb = new StringBuilder();
         var i = 0;
         while (i < text.length()) {
@@ -134,6 +179,19 @@ public class UrlCodec {
             }
         }
         var decoded = sb.toString();
+        // the dot of the extension: only if the text had no old-style "(dot)" markers
+        if (!containsIgnoreCase(text, DOT)) {
+            var schemeEnd = decoded.indexOf("://");
+            var hasScheme = schemeEnd != -1 && HAS_SCHEME.matcher(decoded).matches();
+            var head = hasScheme ? decoded.substring(0, schemeEnd + 3) : "";
+            var body = hasScheme ? decoded.substring(schemeEnd + 3) : decoded;
+            var slash = body.indexOf('/');
+            // never inside the host
+            if (slash != -1) {
+                body = body.substring(0, slash) + restoreExtensionDot(body.substring(slash), extensions);
+            }
+            decoded = head + body;
+        }
         return HAS_SCHEME.matcher(decoded).matches() ? decoded : "https://" + decoded;
     }
 
@@ -217,6 +275,10 @@ public class UrlCodec {
         p.host = portStart == -1 ? hostPort : hostPort.substring(0, portStart);
         p.port = portStart == -1 ? "" : hostPort.substring(portStart);
         return p;
+    }
+
+    private static boolean containsIgnoreCase(String text, String part) {
+        return text.toLowerCase(Locale.ROOT).contains(part.toLowerCase(Locale.ROOT));
     }
 
     private static int indexOfAny(String text, String chars, int from) {
