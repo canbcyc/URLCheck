@@ -476,4 +476,5 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
     <string name="theme_fontDone">Font uygulandı</string>
     <string name="theme_fontError">Font okunamadı</string>
     <string name="theme_fontRestart">Varsayılan font geri geldi (ekranlar yeniden açılınca tamamen uygulanır)</string>
+    <string name="mTpl_addFirst">＋ Link şablonu ekle</string>
 </resources>

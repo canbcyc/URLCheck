@@ -87,6 +87,10 @@ public class MainActivity extends Activity {
         openModule("templates");
     }
 
+    public void openBackup(View view) {
+        PackageUtils.startActivity(new Intent(this, BackupActivity.class), R.string.toast_noApp, this);
+    }
+
     public void openMacros(View view) {
         openModule("macros");
     }

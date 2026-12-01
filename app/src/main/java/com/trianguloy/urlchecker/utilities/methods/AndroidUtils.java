@@ -97,6 +97,13 @@ public interface AndroidUtils {
             public void onClick(View ignored) {
                 // do nothing
             }
+
+            @Override
+            public void updateDrawState(android.text.TextPaint ds) {
+                // link color, but no underline
+                ds.setColor(ds.linkColor);
+                ds.setUnderlineText(false);
+            }
         }, 0, text.length(), 0);
         textview.setText(text);
         // TODO: remove underline (set color only). textview.setTextColor(textview.getResources().getColor(R.color.app)); doesn't work

@@ -123,7 +123,18 @@ class TemplatesDialog extends AModuleDialog {
     public void onDisplayUrl(UrlData urlData) {
         buttons.removeAllViews();
         var templates = TemplatesModule.load(getActivity());
-        setVisibility(!templates.isEmpty());
+        setVisibility(true);
+        if (templates.isEmpty()) {
+            // nothing defined yet: a shortcut to where they are created
+            var add = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
+            add.setAllCaps(false);
+            add.setMinWidth(0);
+            add.setText(R.string.mTpl_addFirst);
+            add.setOnClickListener(v -> getActivity().startActivity(new android.content.Intent(getActivity(), com.trianguloy.urlchecker.activities.ModulesActivity.class)
+                    .putExtra(com.trianguloy.urlchecker.activities.ModulesActivity.EXTRA_MODULE, "templates")));
+            buttons.addView(add, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            return;
+        }
 
         for (var template : templates) {
             var b = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
