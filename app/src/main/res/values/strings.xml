@@ -552,7 +552,7 @@ This is an advanced version of the 'Queries Remover' module."</string>
 
     <!-- Macros module -->
     <string name="mMac_name">Macros</string>
-    <string name="mMac_desc" formatted="false">A macro recognizes some links and runs the same steps on every link that matches. Match: a site (youtube.com, also its subdomains) or a pattern with * (youtube.com/watch*). Steps, one per line:\nreplace A => B\nregex PATTERN => REPLACEMENT\nremove-param utm_*\nset-param hl=en\nstrip-query / strip-fragment\nscheme https\nhost nitter.net\nadd-prefix www. / remove-prefix www.\nadd-suffix .com / remove-suffix .com\ndecode / encode\ninstance\n# comment\nTap a saved macro to edit it. ⚡ means it runs automatically.</string>
+    <string name="mMac_desc" formatted="false">A macro recognizes some links and runs the same steps on every link that matches. Match: a site (youtube.com, also its subdomains) or a pattern with * (youtube.com/watch*). Steps, one per line:\nreplace A => B\nregex PATTERN => REPLACEMENT\nremove-param utm_*\nset-param hl=en\nstrip-query / strip-fragment\nscheme https\nhost nitter.net\nadd-prefix www. / remove-prefix www.\nadd-suffix .com / remove-suffix .com\ndecode / encode\nextract-param NAME\ninstance\n# comment\nTap a saved macro to edit it. ⚡ means it runs automatically.</string>
     <string name="mMac_matchHint">Links to recognize (youtube.com or youtube.com/watch*)</string>
     <string name="mMac_stepsHint">Steps, one per line (remove-param utm_*)</string>
     <string name="mMac_auto">Run automatically</string>

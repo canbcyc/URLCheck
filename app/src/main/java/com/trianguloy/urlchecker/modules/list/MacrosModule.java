@@ -122,8 +122,8 @@ public class MacrosModule extends AModuleData {
 class MacrosDialog extends AModuleDialog {
 
     private LinearLayout buttons;
-    /** the url when the recording started, or null if not recording */
-    private String recordStart = null;
+    /** every link shown since the recording started, or null if not recording */
+    private List<String> recorded = null;
     /** macro name -> the url it produced last time, to not apply an automatic macro again on its own result */
     private final Map<String, String> lastOutput = new HashMap<>();
 
@@ -157,6 +157,8 @@ class MacrosDialog extends AModuleDialog {
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
+        // while recording, remember each link (automatic changes and the user's ones)
+        if (recorded != null && !urlData.url.equals(recorded.get(recorded.size() - 1))) recorded.add(urlData.url);
         buttons.removeAllViews();
         var hooks = MacrosModule.hooks(getActivity());
         var any = false;
@@ -178,28 +180,30 @@ class MacrosDialog extends AModuleDialog {
         var record = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
         record.setAllCaps(false);
         record.setMinWidth(0);
-        record.setText(recordStart == null ? R.string.mMac_record : R.string.mMac_saveRecording);
+        record.setText(recorded == null ? R.string.mMac_record : R.string.mMac_saveRecording);
         record.setOnClickListener(v -> {
-            if (recordStart == null) {
-                recordStart = getUrl();
+            if (recorded == null) {
+                recorded = new ArrayList<>();
+                recorded.add(getUrl());
                 Toast.makeText(getActivity(), R.string.mMac_recording, Toast.LENGTH_SHORT).show();
             } else {
-                var steps = MacroEngine.infer(recordStart, getUrl());
-                var host = InstanceFormat.hostOf(recordStart);
-                if (steps.isEmpty() || host == null) {
+                if (!getUrl().equals(recorded.get(recorded.size() - 1))) recorded.add(getUrl());
+                var result = MacroEngine.inferChain(recorded);
+                var host = result == null ? null : InstanceFormat.hostOf(result[0]);
+                if (host == null) {
                     Toast.makeText(getActivity(), R.string.mMac_nothingRecorded, Toast.LENGTH_SHORT).show();
                 } else {
                     var macros = MacrosModule.load(getActivity());
                     var m = new MacrosModule.Macro();
                     m.name = host + " #" + (macros.size() + 1);
                     m.match = host.startsWith("www.") ? host.substring(4) : host;
-                    m.steps = steps;
+                    m.steps = result[1];
                     m.auto = false;
                     macros.add(m);
                     MacrosModule.save(getActivity(), macros);
                     Toast.makeText(getActivity(), getActivity().getString(R.string.mMac_saved, m.name), Toast.LENGTH_LONG).show();
                 }
-                recordStart = null;
+                recorded = null;
             }
             onDisplayUrl(new UrlData(getUrl()));
         });

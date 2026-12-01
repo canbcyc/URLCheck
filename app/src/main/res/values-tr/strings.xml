@@ -444,7 +444,7 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
 
     <!-- Macros module -->
     <string name="mMac_name">Makrolar</string>
-    <string name="mMac_desc" formatted="false">Makro bazı linkleri tanır ve eşleşen her linkte aynı adımları çalıştırır. Eşleşme: bir site (youtube.com, alt alan adları da) veya * içeren bir kalıp (youtube.com/watch*). Adımlar, satır başına bir tane:\nreplace A => B\nregex KALIP => YERİNE\nremove-param utm_*\nset-param hl=en\nstrip-query / strip-fragment\nscheme https\nhost nitter.net\nadd-prefix www. / remove-prefix www.\nadd-suffix .com / remove-suffix .com\ndecode / encode\ninstance\n# yorum\nKayıtlı makroyu düzenlemek için ona dokun. ⚡ otomatik çalıştığını gösterir.</string>
+    <string name="mMac_desc" formatted="false">Makro bazı linkleri tanır ve eşleşen her linkte aynı adımları çalıştırır. Eşleşme: bir site (youtube.com, alt alan adları da) veya * içeren bir kalıp (youtube.com/watch*). Adımlar, satır başına bir tane:\nreplace A => B\nregex KALIP => YERİNE\nremove-param utm_*\nset-param hl=en\nstrip-query / strip-fragment\nscheme https\nhost nitter.net\nadd-prefix www. / remove-prefix www.\nadd-suffix .com / remove-suffix .com\ndecode / encode\nextract-param NAME\ninstance\n# yorum\nKayıtlı makroyu düzenlemek için ona dokun. ⚡ otomatik çalıştığını gösterir.</string>
     <string name="mMac_matchHint">Tanınacak linkler (youtube.com veya youtube.com/watch*)</string>
     <string name="mMac_stepsHint">Adımlar, satır başına bir tane (remove-param utm_*)</string>
     <string name="mMac_auto">Otomatik çalıştır</string>
