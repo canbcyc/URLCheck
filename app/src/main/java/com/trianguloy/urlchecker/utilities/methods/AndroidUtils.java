@@ -280,6 +280,13 @@ public interface AndroidUtils {
             public void onClick(View ignored) {
                 onClick.accept(url);
             }
+
+            @Override
+            public void updateDrawState(android.text.TextPaint ds) {
+                // link color, but no underline
+                ds.setColor(ds.linkColor);
+                ds.setUnderlineText(false);
+            }
         }, start, end, 0);
 
         // "Redirects to _{marker}_" -> "Redirects to _{redirectionUrl}_"

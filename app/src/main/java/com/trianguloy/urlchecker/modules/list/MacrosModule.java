@@ -105,7 +105,7 @@ public class MacrosModule extends AModuleData {
 
     @Override
     public boolean isEnabledByDefault() {
-        return false;
+        return true;
     }
 
     @Override
@@ -122,6 +122,8 @@ public class MacrosModule extends AModuleData {
 class MacrosDialog extends AModuleDialog {
 
     private LinearLayout buttons;
+    /** the url when the recording started, or null if not recording */
+    private String recordStart = null;
     /** macro name -> the url it produced last time, to not apply an automatic macro again on its own result */
     private final Map<String, String> lastOutput = new HashMap<>();
 
@@ -171,7 +173,38 @@ class MacrosDialog extends AModuleDialog {
             });
             buttons.addView(button, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
-        setVisibility(any);
+
+        // record / save button: after pressing record, the changes made to the link become a macro
+        var record = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
+        record.setAllCaps(false);
+        record.setMinWidth(0);
+        record.setText(recordStart == null ? R.string.mMac_record : R.string.mMac_saveRecording);
+        record.setOnClickListener(v -> {
+            if (recordStart == null) {
+                recordStart = getUrl();
+                Toast.makeText(getActivity(), R.string.mMac_recording, Toast.LENGTH_SHORT).show();
+            } else {
+                var steps = MacroEngine.infer(recordStart, getUrl());
+                var host = InstanceFormat.hostOf(recordStart);
+                if (steps.isEmpty() || host == null) {
+                    Toast.makeText(getActivity(), R.string.mMac_nothingRecorded, Toast.LENGTH_SHORT).show();
+                } else {
+                    var macros = MacrosModule.load(getActivity());
+                    var m = new MacrosModule.Macro();
+                    m.name = host + " #" + (macros.size() + 1);
+                    m.match = host.startsWith("www.") ? host.substring(4) : host;
+                    m.steps = steps;
+                    m.auto = false;
+                    macros.add(m);
+                    MacrosModule.save(getActivity(), macros);
+                    Toast.makeText(getActivity(), getActivity().getString(R.string.mMac_saved, m.name), Toast.LENGTH_LONG).show();
+                }
+                recordStart = null;
+            }
+            onDisplayUrl(new UrlData(getUrl()));
+        });
+        buttons.addView(record, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        setVisibility(true);
     }
 }
 

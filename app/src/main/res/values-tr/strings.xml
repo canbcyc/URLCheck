@@ -397,7 +397,7 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
 
     <!-- Codec module -->
     <string name="mCodec_name">Encode / Decode</string>
-    <string name="mCodec_desc" formatted="false">Encode bağlantıyı kısaltır: işaretli parçalar silinir, \'/\' %2F, \'.\' (dot) olur. Decode bağlantıyı https olarak geri kurar, alttaki tuşlar eksik parçaları (https://, www., .com...) yerlerine ekler. Encode sırasında silinecek parçaları işaretle:</string>
+    <string name="mCodec_desc" formatted="false">Encode linki kısaltır: işaretli parçalar silinir, \'/\' %2F olur ve dosya uzantılarının (html, php, aspx) noktası silinir (dosya.html → dosyahtml). Decode, linki https olarak geri getirir ve metin bu uzantılardan biriyle bitiyorsa noktayı geri koyar. Aşağıdaki tuşlar eksik parçaları (https://, www., .com...) yerlerine ekler. Encode sırasında silinecek parçalar:</string>
     <string name="mCodec_decode">Decode</string>
     <string name="mCodec_encode">Encode</string>
     <string name="mCodec_add">Ekle</string>
@@ -417,7 +417,7 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
 
     <!-- Instances module -->
     <string name="mInst_name">Instance yönlendirme</string>
-    <string name="mInst_desc" formatted="false">Bir bağlantının sitesini (x.com), içe aktardığın listedeki instance\'lardan biriyle (nitter.net) değiştirir. Metin veya json dosyası içe aktar. Metinde her liste bir başlık satırıyla başlar, ardından satır başına bir instance gelir. Başlık: [x.com], @x.com veya # https://www.x.com. Listeleri --- satırıyla ayırabilirsin. Json: {"x.com": ["nitter.net"]}. Başlıksız dosya, aşağıdaki Site alanını veya dosya adını kullanır. Instance\'ta şema olabilir (https://nitter.net). Site ve instance sayısında sınır yok.</string>
+    <string name="mInst_desc" formatted="false">İçe aktardığın sitenin (x.com) linklerinde, instance\'lardan birine yönlendiren bir tuş gösterir. Metin veya json dosyası içe aktar. Her instance satırı şunlardan biri olabilir: domain swap (nitter.net: sadece host değişir), append modu (+https://web.archive.org/web/ : linkin tamamı bunun arkasına eklenir) veya şablon (https://r.jina.ai/{url}; ayrıca {url:enc}, {host}, {path}). Metinde başlık satırı yeni liste başlatır: [x.com], @x.com veya # https://www.x.com. Listeler --- ile ayrılabilir. Json: {"x.com": ["nitter.net"]}. Site veya instance sayısı sınırsız.</string>
     <string name="mInst_auto">Otomatik yönlendir</string>
     <string name="mInst_random">Rastgele instance seç (kapalıysa ilkini seç)</string>
     <string name="mInst_sourceHint">Listenin sitesi (x.com), dosyada başlık yoksa</string>
@@ -462,4 +462,18 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
     <string name="crash_close">Kapat</string>
     <string name="crash_copied">Kopyalandı</string>
 
+    <string name="mCodec_extLabel">Uzantılar (virgülle ayır)</string>
+    <string name="mMac_record">● Kaydet</string>
+    <string name="mMac_saveRecording">■ Bitir ve kaydet</string>
+    <string name="mMac_recording">Kayıt başladı: linki düzenle, sonra tekrar bas</string>
+    <string name="mMac_nothingRecorded">Kaydedilecek değişiklik yok</string>
+    <string name="mMac_saved">Makro kaydedildi: %1$s</string>
+    <string name="theme_highlight">Vurgu (seçili yazının arkası)</string>
+    <string name="theme_opacity">Vurgu opaklığı</string>
+    <string name="theme_font">Yazı tipi (tüm uygulama)</string>
+    <string name="theme_fontImport">Font içe aktar (.ttf / .otf)</string>
+    <string name="theme_fontReset">Varsayılan font</string>
+    <string name="theme_fontDone">Font uygulandı</string>
+    <string name="theme_fontError">Font okunamadı</string>
+    <string name="theme_fontRestart">Varsayılan font geri geldi (ekranlar yeniden açılınca tamamen uygulanır)</string>
 </resources>

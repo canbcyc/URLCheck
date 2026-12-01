@@ -28,7 +28,9 @@ public final class ThemeColors {
         BUTTON("button", R.string.theme_button),
         BUTTON_TEXT("buttontext", R.string.theme_buttonText),
         DIVIDER("divider", R.string.theme_divider),
-        ICON("icon", R.string.theme_icon);
+        ICON("icon", R.string.theme_icon),
+        /** behind selected text. Accepts #AARRGGBB: the alpha is its opacity */
+        HIGHLIGHT("highlight", R.string.theme_highlight);
 
         public final String id;
         public final int name;
@@ -64,11 +66,11 @@ public final class ThemeColors {
     private static String[] defaults(String theme) {
         switch (theme) {
             case LIGHT:
-                return new String[]{"#F5F5F5", "#212121", "#666666", "#10A7B5", "#DDDDDD", "#212121", "#9E9E9E", "#DDDDDD", "#212121", "#CCCCCC", "#3D4147"};
+                return new String[]{"#F5F5F5", "#212121", "#666666", "#10A7B5", "#DDDDDD", "#212121", "#9E9E9E", "#DDDDDD", "#212121", "#CCCCCC", "#3D4147", "#6610A7B5"};
             case SEPIA:
-                return new String[]{"#E4D5C3", "#3B2F1E", "#6B5B45", "#9C121B", "#E9D8AC", "#3B2F1E", "#B8A58A", "#E9D8AC", "#3B2F1E", "#C9B79B", "#6B5B45"};
+                return new String[]{"#E4D5C3", "#3B2F1E", "#6B5B45", "#9C121B", "#E9D8AC", "#3B2F1E", "#B8A58A", "#E9D8AC", "#3B2F1E", "#C9B79B", "#6B5B45", "#669C121B"};
             default:
-                return new String[]{"#22262B", "#DDDDDD", "#9AA0A6", "#10A7B5", "#3D4147", "#DDDDDD", "#6B7178", "#3D4147", "#DDDDDD", "#4A5057", "#10A7B5"};
+                return new String[]{"#22262B", "#DDDDDD", "#9AA0A6", "#10A7B5", "#3D4147", "#DDDDDD", "#2C3138", "#3D4147", "#DDDDDD", "#4A5057", "#10A7B5", "#6610A7B5"};
         }
     }
 

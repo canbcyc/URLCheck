@@ -20,6 +20,13 @@ import java.util.Set;
  * // comment
  * # a comment             ("# " followed by something that is not a site is a comment)
  * </pre>
+ * <p>
+ * Each instance line has one of three forms:
+ * <pre>
+ * nitter.net                       domain swap: only the host is replaced (path/query are kept)
+ * +https://web.archive.org/web/    append mode: the whole original url is appended after this text
+ * https://r.jina.ai/{url}          template: {url} {url:enc} {host} {path} are replaced (anything with "{" )
+ * </pre>
  * Without any header the whole file belongs to a single, caller-provided site.
  */
 public class InstanceFormat {
@@ -80,6 +87,8 @@ public class InstanceFormat {
     /** Trims and removes trailing slashes */
     public static String cleanInstance(String instance) {
         var s = instance.trim();
+        // append mode and templates may need their trailing slash
+        if (s.startsWith("+") || s.contains("{")) return s;
         while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
         return s;
     }
@@ -118,6 +127,9 @@ public class InstanceFormat {
     public static String redirect(String url, String instance) {
         var schemeEnd = url.indexOf("://");
         if (schemeEnd == -1) return url;
+        var spec = instance.trim();
+        if (spec.startsWith("+")) return append(url, spec.substring(1).trim());
+        if (spec.contains("{")) return template(url, spec);
         var scheme = url.substring(0, schemeEnd + 3);
         var rest = url.substring(schemeEnd + 3);
         var end = indexOfAny(rest, "/?#");
@@ -130,6 +142,38 @@ public class InstanceFormat {
             inst = inst.substring(instScheme + 3);
         }
         return scheme + inst + tail;
+    }
+
+    /** Append mode: prefix + the original url (the prefix gets "https://" if it has no scheme) */
+    public static String append(String url, String prefix) {
+        if (!prefix.contains("://")) prefix = "https://" + prefix;
+        return prefix + url;
+    }
+
+    /** Template mode: {url}, {url:enc} (percent-encoded), {host}, {path} (path+query+fragment, no leading "/") */
+    public static String template(String url, String template) {
+        var host = hostOf(url);
+        var rest = url.substring(url.indexOf("://") + 3);
+        var end = indexOfAny(rest, "/?#");
+        var path = end == -1 ? "" : rest.substring(end);
+        if (path.startsWith("/")) path = path.substring(1);
+        var result = template
+                .replace("{url:enc}", percentEncode(url))
+                .replace("{url}", url)
+                .replace("{host}", host == null ? "" : host)
+                .replace("{path}", path);
+        return result.contains("://") ? result : "https://" + result;
+    }
+
+    private static String percentEncode(String text) {
+        var sb = new StringBuilder();
+        for (var b : text.getBytes(java.nio.charset.StandardCharsets.UTF_8)) {
+            var c = (char) (b & 0xFF);
+            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || "-_.~".indexOf(c) != -1)
+                sb.append(c);
+            else sb.append('%').append(String.format(Locale.ROOT, "%02X", (int) c));
+        }
+        return sb.toString();
     }
 
     private static int indexOfAny(String text, String chars) {

@@ -505,7 +505,7 @@ This is an advanced version of the 'Queries Remover' module."</string>
 
     <!-- Codec module -->
     <string name="mCodec_name">Encode / Decode</string>
-    <string name="mCodec_desc" formatted="false">Encode shortens the link: checked parts are removed, \'/\' becomes %2F and \'.\' becomes (dot). Decode restores it as an https link, and the buttons below insert the missing parts (https://, www., .com...) in their place. Checked parts are removed when encoding:</string>
+    <string name="mCodec_desc" formatted="false">Encode shortens the link: checked parts are removed, \'/\' becomes %2F and the dot of file extensions (html, php, aspx) is removed (file.html → filehtml). Decode restores it as an https link and puts the dot back when the text ends with one of those extensions. The buttons below insert the missing parts (https://, www., .com...) in their place. Checked parts are removed when encoding:</string>
     <string name="mCodec_decode">Decode</string>
     <string name="mCodec_encode">Encode</string>
     <string name="mCodec_add">Add</string>
@@ -525,7 +525,7 @@ This is an advanced version of the 'Queries Remover' module."</string>
 
     <!-- Instances module -->
     <string name="mInst_name">Instance redirect</string>
-    <string name="mInst_desc" formatted="false">Replaces the site of a link (x.com) with one of the instances from a list you import (nitter.net). Import a text file or a json file. Text: a header line starts each list, then one instance per line. Header: [x.com], @x.com or # https://www.x.com. Lists can be separated with a --- line. Json: {"x.com": ["nitter.net"]}. A file without headers uses the Site field below, or its file name. Instances can have a scheme (https://nitter.net). No limit of sites or instances.</string>
+    <string name="mInst_desc" formatted="false">Shows a button on links of a site you imported (x.com) to redirect them to one of its instances. Import a text or json file. Each instance line can be: a domain swap (nitter.net: only the host changes), append mode (+https://web.archive.org/web/ : the whole link is appended after it) or a template (https://r.jina.ai/{url}; also {url:enc}, {host}, {path}). Text: a header line starts each list: [x.com], @x.com or # https://www.x.com. Lists can be separated with ---. Json: {"x.com": ["nitter.net"]}. No limit of sites or instances.</string>
     <string name="mInst_auto">Redirect automatically</string>
     <string name="mInst_random">Pick a random instance (otherwise the first one)</string>
     <string name="mInst_sourceHint">Site of the list (x.com), if the file has no header</string>
@@ -570,4 +570,18 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="crash_close">Close</string>
     <string name="crash_copied">Copied</string>
 
+    <string name="mCodec_extLabel">Extensions (comma separated)</string>
+    <string name="mMac_record">● Record</string>
+    <string name="mMac_saveRecording">■ Save</string>
+    <string name="mMac_recording">Recording: now edit the link, then press Save</string>
+    <string name="mMac_nothingRecorded">No changes to save</string>
+    <string name="mMac_saved">Macro saved: %1$s</string>
+    <string name="theme_highlight">Highlight (behind selected text)</string>
+    <string name="theme_opacity">Highlight opacity</string>
+    <string name="theme_font">Font (whole app)</string>
+    <string name="theme_fontImport">Import font (.ttf / .otf)</string>
+    <string name="theme_fontReset">Default font</string>
+    <string name="theme_fontDone">Font applied</string>
+    <string name="theme_fontError">Could not read the font</string>
+    <string name="theme_fontRestart">Default font restored (fully applied the next time a screen opens)</string>
 </resources>

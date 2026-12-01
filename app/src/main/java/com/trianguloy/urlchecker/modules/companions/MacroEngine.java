@@ -245,4 +245,87 @@ public class MacroEngine {
         if (!found) params.add(name + "=" + value);
         return q.join(params);
     }
+
+    // ------------------- recording -------------------
+
+    /** Deduces the steps that turn [before] into [after] (used by the macro recorder). Empty if nothing changed */
+    public static String infer(String before, String after) {
+        if (before == null || after == null || before.equals(after)) return "";
+        var steps = new StringBuilder();
+        var b = InferParts.of(before);
+        var a = InferParts.of(after);
+        if (b == null || a == null) {
+            // not url-like (probably encoded): only the codec can explain it
+            return steps.append(UrlCodecHint.step(before, after)).toString();
+        }
+        if (!b.scheme.equals(a.scheme)) steps.append("scheme ").append(a.scheme).append('\n');
+        if (!b.host.equalsIgnoreCase(a.host)) {
+            if (a.host.startsWith("www.") && a.host.substring(4).equalsIgnoreCase(b.host)) steps.append("add-prefix www.\n");
+            else if (b.host.startsWith("www.") && b.host.substring(4).equalsIgnoreCase(a.host)) steps.append("remove-prefix www.\n");
+            else steps.append("host ").append(a.host).append('\n');
+        }
+        if (!b.path.equals(a.path)) {
+            // replace the differing middle part
+            var start = 0;
+            while (start < b.path.length() && start < a.path.length() && b.path.charAt(start) == a.path.charAt(start)) start++;
+            var endB = b.path.length();
+            var endA = a.path.length();
+            while (endB > start && endA > start && b.path.charAt(endB - 1) == a.path.charAt(endA - 1)) {
+                endB--;
+                endA--;
+            }
+            var from = b.path.substring(start, endB);
+            var to = a.path.substring(start, endA);
+            if (!from.isEmpty()) steps.append("replace ").append(from).append(" => ").append(to).append('\n');
+            else if (start == b.path.length()) steps.append("replace ").append(b.path.isEmpty() ? "" : b.path.substring(Math.max(0, b.path.length() - 1))).append(" => ").append(b.path.isEmpty() ? "" : b.path.substring(Math.max(0, b.path.length() - 1))).append(to).append('\n');
+        }
+        // query params
+        var qb = parseQuery(b.query);
+        var qa = parseQuery(a.query);
+        if (!b.query.isEmpty() && a.query.isEmpty()) {
+            steps.append("strip-query\n");
+        } else {
+            for (var key : qb.keySet()) if (!qa.containsKey(key)) steps.append("remove-param ").append(key).append('\n');
+            for (var e : qa.entrySet()) {
+                if (!e.getValue().equals(qb.get(e.getKey()))) steps.append("set-param ").append(e.getKey()).append('=').append(e.getValue()).append('\n');
+            }
+        }
+        if (!b.fragment.isEmpty() && a.fragment.isEmpty()) steps.append("strip-fragment\n");
+        return steps.toString().trim();
+    }
+
+    private static java.util.Map<String, String> parseQuery(String query) {
+        var map = new java.util.LinkedHashMap<String, String>();
+        if (query.isEmpty()) return map;
+        for (var pair : query.split("&")) {
+            if (pair.isEmpty()) continue;
+            var eq = pair.indexOf('=');
+            map.put(eq == -1 ? pair : pair.substring(0, eq), eq == -1 ? "" : pair.substring(eq + 1));
+        }
+        return map;
+    }
+
+    private static class InferParts {
+        String scheme, host, path, query, fragment;
+
+        static InferParts of(String url) {
+            var m = Pattern.compile("^([a-zA-Z][a-zA-Z0-9+.-]*)://([^/?#]*)([^?#]*)(?:\\?([^#]*))?(?:#(.*))?$", Pattern.DOTALL).matcher(url);
+            if (!m.matches()) return null;
+            var p = new InferParts();
+            p.scheme = m.group(1);
+            p.host = m.group(2);
+            p.path = m.group(3);
+            p.query = m.group(4) == null ? "" : m.group(4);
+            p.fragment = m.group(5) == null ? "" : m.group(5);
+            return p;
+        }
+    }
+
+    private static class UrlCodecHint {
+        static String step(String before, String after) {
+            if (UrlCodec.isEncoded(after) && !UrlCodec.isEncoded(before)) return "encode";
+            if (UrlCodec.isEncoded(before) && !UrlCodec.isEncoded(after)) return "decode";
+            return "";
+        }
+    }
 }

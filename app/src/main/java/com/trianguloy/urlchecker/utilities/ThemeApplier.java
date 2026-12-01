@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.text.style.UnderlineSpan;
+import android.text.style.URLSpan;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -36,7 +40,7 @@ public final class ThemeApplier {
     }
 
     private static class Palette {
-        int background, text, textDim, accent, bar, barText, field, button, buttonText, divider, icon;
+        int background, text, textDim, accent, bar, barText, field, button, buttonText, divider, icon, highlight;
         float density;
     }
 
@@ -55,6 +59,7 @@ public final class ThemeApplier {
         p.buttonText = ThemeColors.color(a, theme, group, Slot.BUTTON_TEXT);
         p.divider = ThemeColors.color(a, theme, group, Slot.DIVIDER);
         p.icon = ThemeColors.color(a, theme, group, Slot.ICON);
+        p.highlight = ThemeColors.color(a, theme, group, Slot.HIGHLIGHT);
         p.density = a.getResources().getDisplayMetrics().density;
         return p;
     }
@@ -123,8 +128,98 @@ public final class ThemeApplier {
         return (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) > 150;
     }
 
+    // ------------------- custom font -------------------
+
+    /** the imported font file (null if none) */
+    public static java.io.File fontFile(android.content.Context cntx) {
+        var f = new java.io.File(cntx.getFilesDir(), "custom_font");
+        return f.isFile() ? f : null;
+    }
+
+    private static Typeface cachedFont;
+    private static long cachedFontStamp = -1;
+
+    private static Typeface font(android.content.Context cntx) {
+        var file = fontFile(cntx);
+        if (file == null) {
+            cachedFont = null;
+            cachedFontStamp = -1;
+            return null;
+        }
+        if (cachedFont == null || cachedFontStamp != file.lastModified()) {
+            try {
+                cachedFont = Typeface.createFromFile(file);
+                cachedFontStamp = file.lastModified();
+            } catch (RuntimeException e) {
+                // not a valid font
+                //noinspection ResultOfMethodCallIgnored
+                file.delete();
+                cachedFont = null;
+                cachedFontStamp = -1;
+            }
+        }
+        return cachedFont;
+    }
+
+    /** custom font (also after the app changes the style of a text) */
+    private static void applyFont(TextView t, Typeface custom) {
+        if (custom == null) return;
+        var current = t.getTypeface();
+        var last = t.getTag(R.id.tag_font);
+        if (current != null && current == last) return;
+        var style = current == null ? Typeface.NORMAL : current.getStyle();
+        var wanted = Typeface.create(custom, style);
+        t.setTypeface(wanted);
+        t.setTag(R.id.tag_font, t.getTypeface());
+    }
+
+    /** replaces the links (autoLink, Linkify) with versions without underline */
+    private static void removeUnderlines(TextView t) {
+        if (t instanceof EditText) return;
+        var text = t.getText();
+        if (!(text instanceof Spanned)) return;
+        var spanned = (Spanned) text;
+        var links = spanned.getSpans(0, spanned.length(), URLSpan.class);
+        var needs = false;
+        for (var link : links) if (!(link instanceof PlainUrlSpan)) needs = true;
+        var underlines = spanned.getSpans(0, spanned.length(), UnderlineSpan.class);
+        if (!needs && underlines.length == 0) return;
+
+        var copy = new SpannableString(spanned);
+        for (var u : underlines) copy.removeSpan(u);
+        for (var link : links) {
+            if (link instanceof PlainUrlSpan) continue;
+            var start = spanned.getSpanStart(link);
+            var end = spanned.getSpanEnd(link);
+            var flags = spanned.getSpanFlags(link);
+            copy.removeSpan(link);
+            copy.setSpan(new PlainUrlSpan(link.getURL()), start, end, flags);
+        }
+        t.setText(copy);
+    }
+
+    /** a link without underline */
+    private static class PlainUrlSpan extends URLSpan {
+        PlainUrlSpan(String url) {
+            super(url);
+        }
+
+        @Override
+        public void updateDrawState(android.text.TextPaint ds) {
+            ds.setColor(ds.linkColor);
+            ds.setUnderlineText(false);
+        }
+    }
+
     private static void walk(View v, Palette p, boolean force) {
-        if (force || v.getTag(R.id.tag_themed) == null) {
+        if (v instanceof TextView) {
+            // these can change anytime, so every pass
+            removeUnderlines((TextView) v);
+            applyFont((TextView) v, font(v.getContext()));
+        }
+        if (v.getTag(R.id.tag_skip_theme) != null) {
+            // color previews: not touched, but their children are
+        } else if (force || v.getTag(R.id.tag_themed) == null) {
             style(v, p);
             v.setTag(R.id.tag_themed, Boolean.TRUE);
         }
@@ -144,12 +239,20 @@ public final class ThemeApplier {
             t.setTextColor(v instanceof CompoundButton || !(v instanceof Button) ? p.text : p.buttonText);
             t.setHintTextColor(p.textDim);
             t.setLinkTextColor(p.accent);
+            t.setHighlightColor(p.highlight);
             if (marshmallow) t.setCompoundDrawableTintList(ColorStateList.valueOf(p.icon));
         }
 
         if (lollipop) {
             if (v instanceof EditText) {
-                v.setBackgroundTintList(ColorStateList.valueOf(p.field));
+                // filled with a color close to the background, rounded, no border or underline
+                var fill = new GradientDrawable();
+                fill.setColor(p.field);
+                fill.setCornerRadius(6 * p.density);
+                v.setBackground(fill);
+                var h = (int) (10 * p.density);
+                var vv = (int) (8 * p.density);
+                v.setPadding(h, vv, h, vv);
             } else if (v instanceof Button && !(v instanceof CompoundButton)) {
                 // flat buttons have no fill, so this only shows on the normal ones
                 v.setBackgroundTintList(ColorStateList.valueOf(p.button));
