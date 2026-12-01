@@ -191,10 +191,16 @@
                 android:padding="@dimen/padding"
                 android:text="@string/mMac_name" />
 
-            <View
+            <Button
+                style="?android:attr/buttonBarButtonStyle"
                 android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableTop="@drawable/backup"
+                android:drawablePadding="@dimen/smallPadding"
+                android:onClick="openBackup"
+                android:padding="@dimen/padding"
+                android:text="@string/btn_backupRestore" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  */
 public class TemplateUtil {
 
-    private static final Pattern VARIABLE = Pattern.compile("\\{([A-Za-z0-9_\\-]+)(:enc)?}");
+    private static final Pattern VARIABLE = Pattern.compile("\\{([A-Za-z0-9_\\-]+)(:enc)?\\}");
 
     /** variable names, in order of appearance and without duplicates */
     public static List<String> variables(String pattern) {

@@ -21,6 +21,7 @@ import java.util.regex.PatternSyntaxException;
  * add-prefix www. / remove-prefix www.
  * add-suffix .com / remove-suffix .com
  * decode / encode                    the codec (see the Encode/Decode module)
+ * extract-param NAME                the link inside a parameter (?adjust_redirect=https%3A%2F%2F...) becomes the link
  * instance                           redirects to an imported instance
  * # comment
  * </pre>
@@ -153,6 +154,11 @@ public class MacroEngine {
             case "remove-suffix":
                 need(arg);
                 return UrlCodec.hasPart(url, arg) ? UrlCodec.toggleSuffix(url, arg, List.of(arg)) : url;
+            case "extract-param": {
+                need(arg);
+                var value = paramValue(url, arg);
+                return value != null && value.contains("://") ? value : url;
+            }
             case "decode":
                 return UrlCodec.isEncoded(url) ? UrlCodec.decode(url) : url;
             case "encode":
@@ -162,6 +168,25 @@ public class MacroEngine {
             default:
                 throw new IllegalArgumentException("unknown command");
         }
+    }
+
+    /** the decoded value of a query parameter, or null */
+    private static String paramValue(String url, String name) {
+        var q = url.indexOf('?');
+        if (q == -1) return null;
+        var end = url.indexOf('#', q);
+        var query = url.substring(q + 1, end == -1 ? url.length() : end);
+        for (var pair : query.split("&")) {
+            var eq = pair.indexOf('=');
+            if (eq != -1 && pair.substring(0, eq).equals(name)) {
+                try {
+                    return java.net.URLDecoder.decode(pair.substring(eq + 1), "UTF-8");
+                } catch (java.io.IOException | IllegalArgumentException e) {
+                    return null;
+                }
+            }
+        }
+        return null;
     }
 
     private static void need(String arg) {
@@ -249,7 +274,7 @@ public class MacroEngine {
     // ------------------- recording -------------------
 
     /** Deduces the steps that turn [before] into [after] (used by the macro recorder). Empty if nothing changed */
-    public static String infer(String before, String after) {
+    private static String guess(String before, String after) {
         if (before == null || after == null || before.equals(after)) return "";
         var steps = new StringBuilder();
         var b = InferParts.of(before);
@@ -292,6 +317,70 @@ public class MacroEngine {
         }
         if (!b.fragment.isEmpty() && a.fragment.isEmpty()) steps.append("strip-fragment\n");
         return steps.toString().trim();
+    }
+
+    /**
+     * The steps that turn [before] into [after], checked by running them. "" if nothing changed.
+     * null if they can not be reproduced from the link alone (for example, a redirect found on the network)
+     */
+    public static String infer(String before, String after) {
+        if (before == null || after == null || before.equals(after)) return "";
+        var candidates = new ArrayList<String>();
+        // the new link is inside a parameter of the old one (redirect wrappers like ?adjust_redirect=https%3A%2F%2F...)
+        var q = before.indexOf('?');
+        if (q != -1) {
+            for (var pair : before.substring(q + 1).split("[&#]")) {
+                var eq = pair.indexOf('=');
+                if (eq > 0) candidates.add("extract-param " + pair.substring(0, eq));
+            }
+        }
+        // a different site AND different contents is a redirect found elsewhere (network), not something a macro can do
+        var pb = InferParts.of(before);
+        var pa = InferParts.of(after);
+        var rewritten = pb != null && pa != null && !pb.host.equalsIgnoreCase(pa.host)
+                && !(pa.host.equalsIgnoreCase("www." + pb.host) || pb.host.equalsIgnoreCase("www." + pa.host))
+                && !(pb.path.equals(pa.path) && pb.query.equals(pa.query));
+        if (!rewritten) candidates.add(guess(before, after));
+        for (var steps : candidates) {
+            if (!steps.isEmpty() && apply(before, steps, NO_HOOKS).equals(after)) return steps;
+        }
+        return null;
+    }
+
+    private static final Hooks NO_HOOKS = new Hooks() {
+        @Override
+        public String instance(String url) {
+            return url;
+        }
+
+        @Override
+        public List<String> encodeParts() {
+            return new ArrayList<>();
+        }
+    };
+
+    /**
+     * Steps of a whole recording (every link that was shown, in order). Transitions that can not be reproduced
+     * (like a redirect found on the network) are not part of the macro: it starts at the first one that can.
+     * Result: {link where the macro starts, steps} or null if nothing could be recorded
+     */
+    public static String[] inferChain(List<String> urls) {
+        String start = null;
+        var steps = new StringBuilder();
+        for (var i = 1; i < urls.size(); i++) {
+            var step = infer(urls.get(i - 1), urls.get(i));
+            if (step == null) {
+                // the chain breaks here: start over from this link
+                start = null;
+                steps.setLength(0);
+                continue;
+            }
+            if (step.isEmpty()) continue;
+            if (start == null) start = urls.get(i - 1);
+            if (steps.length() > 0) steps.append('\n');
+            steps.append(step);
+        }
+        return start == null ? null : new String[]{start, steps.toString()};
     }
 
     private static java.util.Map<String, String> parseQuery(String query) {
