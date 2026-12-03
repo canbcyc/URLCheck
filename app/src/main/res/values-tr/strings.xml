@@ -428,7 +428,7 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
 
     <!-- Templates module -->
     <string name="mTpl_name">Link şablonları</string>
-    <string name="mTpl_desc" formatted="false">Sabit link parçaları ve değişken kısımlar. Değişkenleri süslü parantezle yaz: https://www.youtube.com/watch?v={id}. Yazdığın şeyi % ile kodlatmak için {isim:enc} kullan.</string>
+    <string name="mTpl_desc" formatted="false">Süslü parantezli değişkenlerle link şablonları, örneğin https://example.com/search?q={q} ({q:enc} kodlar). Link penceresinde ana kutuya bir kelime yazıp şablona basınca değişken dolar ve link oluşur. Burada: düzenlemek için satırı sağa kaydır, sıralamak için basılı tutup taşı.</string>
     <string name="mTpl_nameHint">İsim</string>
     <string name="mTpl_patternHint">Şablon (https://site.com/{id})</string>
     <string name="mTpl_apply">Linki oluştur</string>
@@ -477,4 +477,14 @@ Katalog, güncelleyici iletişim kutusundan otomatik veya manuel olarak güncell
     <string name="theme_fontError">Font okunamadı</string>
     <string name="theme_fontRestart">Varsayılan font geri geldi (ekranlar yeniden açılınca tamamen uygulanır)</string>
     <string name="mTpl_addFirst">＋ Link şablonu ekle</string>
+    <string name="mTpl_save">Kaydet</string>
+    <string name="mTpl_cancel">Vazgeç</string>
+    <string name="mInst_prev">Önceki instance</string>
+    <string name="mInst_next">Sonraki instance</string>
+    <string name="mInst_on" formatted="false">%1$s (%2$d/%3$d)</string>
+    <string name="mInst_history">Son yönlendirilen linkler</string>
+    <string name="mInst_historyEmpty">Henüz yok. Her yönlendirme burada saklanır; instance çökerse orijinal linke buradan ulaşırsın.</string>
+    <string name="mInst_copyOriginal">Orijinal linki kopyala</string>
+    <string name="mInst_openOriginal">Orijinal linki aç</string>
+    <string name="mInst_copied">Orijinal link kopyalandı</string>
 </resources>

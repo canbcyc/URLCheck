@@ -73,9 +73,22 @@ class CodecDialog extends AModuleDialog {
     private Button btnDecode;
     private Button btnEncode;
     private LinearLayout parts;
-    private List<String> items;
-    private List<String> checked;
+    private List<String> items = new java.util.ArrayList<>();
+    private List<String> checked = new java.util.ArrayList<>();
     private List<String> extensions = UrlCodec.DEFAULT_EXTENSIONS;
+
+    /** domain endings (".net") that are listed but not checked: only their dot is removed */
+    private List<String> keepTlds() {
+        var result = new java.util.ArrayList<String>();
+        for (var item : items) {
+            if (item.startsWith(".") && UrlCodec.kindOf(item) == UrlCodec.Kind.HOST_SUFFIX) {
+                var removed = false;
+                for (var c : checked) if (c.equalsIgnoreCase(item)) removed = true;
+                if (!removed) result.add(item);
+            }
+        }
+        return result;
+    }
 
     public CodecDialog(MainDialog dialog) {
         super(dialog);
@@ -92,8 +105,8 @@ class CodecDialog extends AModuleDialog {
         btnEncode = views.findViewById(R.id.encode);
         parts = views.findViewById(R.id.parts);
 
-        btnDecode.setOnClickListener(v -> setUrl(new UrlData(UrlCodec.decode(getUrl(), extensions)).disableUpdates()));
-        btnEncode.setOnClickListener(v -> setUrl(new UrlData(UrlCodec.encode(getUrl(), checked, extensions)).disableUpdates()));
+        btnDecode.setOnClickListener(v -> setUrl(new UrlData(UrlCodec.decode(getUrl(), extensions, keepTlds())).disableUpdates()));
+        btnEncode.setOnClickListener(v -> setUrl(new UrlData(UrlCodec.encode(getUrl(), checked, extensions, keepTlds())).disableUpdates()));
     }
 
     @Override

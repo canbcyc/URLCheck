@@ -23,6 +23,19 @@ check_ui "https://x.com/user/status/1"
 adb shell am force-stop "$PKG"
 echo "=========== UI example.com (no instance button expected) ==========="
 check_ui "https://www.example.com/a"
+echo "=========== UI on an instance (expect: nitter.net (1/2) and arrows) ==========="
+adb shell am force-stop "$PKG"
+check_ui "https://nitter.net/user/status/1" | grep -E "nitter|archive|◀|▶|Open in"
+echo "=========== UI on append instance (expect: web.archive.org (2/2)) ==========="
+adb shell am force-stop "$PKG"
+check_ui "https://web.archive.org/web/https://x.com/a" | grep -E "nitter|archive|◀|▶|Open in"
+echo "=========== Shortcut with empty clipboard (expect the empty link window, no crash) ==========="
+adb shell am force-stop "$PKG"
+adb shell am start -W -n "$PKG/$NS.activities.ShortcutsActivity" >/dev/null
+sleep 6
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+adb shell cat /sdcard/ui.xml | tr '>' '>\n' | grep -o 'text="[^"]*"' | head -12
+adb shell dumpsys activity activities | grep -E "topResumedActivity" | head -2
 adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -40
 exit 0
 
@@ -71,5 +84,18 @@ check_ui "https://x.com/user/status/1"
 adb shell am force-stop "$PKG"
 echo "=========== UI example.com (no instance button expected) ==========="
 check_ui "https://www.example.com/a"
+echo "=========== UI on an instance (expect: nitter.net (1/2) and arrows) ==========="
+adb shell am force-stop "$PKG"
+check_ui "https://nitter.net/user/status/1" | grep -E "nitter|archive|◀|▶|Open in"
+echo "=========== UI on append instance (expect: web.archive.org (2/2)) ==========="
+adb shell am force-stop "$PKG"
+check_ui "https://web.archive.org/web/https://x.com/a" | grep -E "nitter|archive|◀|▶|Open in"
+echo "=========== Shortcut with empty clipboard (expect the empty link window, no crash) ==========="
+adb shell am force-stop "$PKG"
+adb shell am start -W -n "$PKG/$NS.activities.ShortcutsActivity" >/dev/null
+sleep 6
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+adb shell cat /sdcard/ui.xml | tr '>' '>\n' | grep -o 'text="[^"]*"' | head -12
+adb shell dumpsys activity activities | grep -E "topResumedActivity" | head -2
 adb logcat -d | grep -E -A20 "FATAL EXCEPTION" | head -40
 exit 0

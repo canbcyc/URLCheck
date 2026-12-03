@@ -146,7 +146,12 @@ class TemplatesDialog extends AModuleDialog {
         }
     }
 
-    /** shows the inline fields of a template (or applies it directly if it has no variables) */
+    /**
+     * Shows the inline fields of a template (or applies it directly if it has no variables).
+     * What is typed in the main box fills the variables: {url}/{link} get the whole text,
+     * and the first other variable gets it too if it is not a link (a search word, for example).
+     * If every variable is filled, the new link is built right away.
+     */
     private void select(String pattern) {
         selectedPattern = pattern;
         fields.removeAllViews();
@@ -159,11 +164,32 @@ class TemplatesDialog extends AModuleDialog {
             return;
         }
 
+        var typed = getUrl() == null ? "" : getUrl().trim();
+        var isLink = typed.contains("://");
+        var textUsed = false;
+        var filled = new HashMap<String, String>();
+        for (var name : variables) {
+            var lower = name.toLowerCase(java.util.Locale.ROOT);
+            if (!typed.isEmpty() && (lower.equals("url") || lower.equals("link"))) {
+                filled.put(name, typed);
+            } else if (!typed.isEmpty() && !isLink && !textUsed) {
+                filled.put(name, typed);
+                textUsed = true;
+            }
+        }
+
+        if (filled.size() == variables.size()) {
+            form.setVisibility(View.GONE);
+            setUrl(new UrlData(TemplateUtil.fill(pattern, filled)));
+            return;
+        }
+
         for (var name : variables) {
             var edit = new EditText(getActivity());
             edit.setHint(name);
             edit.setSingleLine(true);
             edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+            if (filled.containsKey(name)) edit.setText(filled.get(name));
             fields.addView(edit, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             inputs.put(name, edit);
         }
@@ -212,6 +238,7 @@ class TemplatesConfig extends AModuleConfig {
 
             var row = new LinearLayout(getActivity());
             row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(0, dp(6), 0, dp(6));
 
             var label = new TextView(getActivity());
             label.setText(template[0] + "\n" + template[1]);
@@ -227,7 +254,137 @@ class TemplatesConfig extends AModuleConfig {
                 refresh();
             });
             row.addView(delete);
+            row.setOnTouchListener(new RowGestures(row, index));
             list.addView(row);
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getActivity().getResources().getDisplayMetrics().density);
+    }
+
+    /** replaces a row with inline editors (no popup) */
+    private void edit(LinearLayout row, int index) {
+        var templates = TemplatesModule.load(getActivity());
+        if (index >= templates.size()) return;
+        var template = templates.get(index);
+
+        row.removeAllViews();
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setOnTouchListener(null);
+        var name = new EditText(getActivity());
+        name.setText(template[0]);
+        name.setHint(R.string.mTpl_nameHint);
+        name.setSingleLine(true);
+        var pattern = new EditText(getActivity());
+        pattern.setText(template[1]);
+        pattern.setHint(R.string.mTpl_patternHint);
+        pattern.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        row.addView(name);
+        row.addView(pattern);
+
+        var buttons = new LinearLayout(getActivity());
+        var save = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
+        save.setText(R.string.mTpl_save);
+        save.setOnClickListener(v -> {
+            var n = name.getText().toString().trim();
+            var p = pattern.getText().toString().trim();
+            if (n.isEmpty() || p.isEmpty()) return;
+            var current = TemplatesModule.load(getActivity());
+            if (index < current.size()) current.set(index, new String[]{n, p});
+            TemplatesModule.save(getActivity(), current);
+            refresh();
+        });
+        var cancel = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
+        cancel.setText(R.string.mTpl_cancel);
+        cancel.setOnClickListener(v -> refresh());
+        buttons.addView(save);
+        buttons.addView(cancel);
+        row.addView(buttons);
+    }
+
+    /** moves a template to another position */
+    private void move(int from, int to) {
+        var templates = TemplatesModule.load(getActivity());
+        if (from == to || from >= templates.size()) return;
+        to = Math.max(0, Math.min(templates.size() - 1, to));
+        templates.add(to, templates.remove(from));
+        TemplatesModule.save(getActivity(), templates);
+        refresh();
+    }
+
+    /** swipe to the right: edit. Long press and move: reorder */
+    private class RowGestures implements View.OnTouchListener {
+        private final LinearLayout row;
+        private final int index;
+        private float downX, downY;
+        private boolean dragging, decided;
+        private final Runnable longPress;
+
+        RowGestures(LinearLayout row, int index) {
+            this.row = row;
+            this.index = index;
+            longPress = () -> {
+                dragging = true;
+                row.getParent().requestDisallowInterceptTouchEvent(true);
+                row.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                row.setAlpha(0.6f);
+            };
+        }
+
+        @Override
+        public boolean onTouch(View v, android.view.MotionEvent event) {
+            var slop = android.view.ViewConfiguration.get(getActivity()).getScaledTouchSlop();
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX = event.getRawX();
+                    downY = event.getRawY();
+                    dragging = false;
+                    decided = false;
+                    row.postDelayed(longPress, android.view.ViewConfiguration.getLongPressTimeout());
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    var dx = event.getRawX() - downX;
+                    var dy = event.getRawY() - downY;
+                    if (dragging) {
+                        row.setTranslationY(dy);
+                        return true;
+                    }
+                    if (!decided && (Math.abs(dx) > slop || Math.abs(dy) > slop)) {
+                        decided = true;
+                        row.removeCallbacks(longPress);
+                        if (dx > dp(48) && Math.abs(dx) > Math.abs(dy)) {
+                            edit(row, index);
+                            return true;
+                        }
+                        // vertical: let the screen scroll
+                        if (Math.abs(dy) >= Math.abs(dx)) return false;
+                    }
+                    if (decided && dx > dp(48) && Math.abs(dx) > Math.abs(dy)) {
+                        edit(row, index);
+                    }
+                    return true;
+                }
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    row.removeCallbacks(longPress);
+                    if (dragging) {
+                        dragging = false;
+                        var center = row.getTop() + row.getHeight() / 2f + row.getTranslationY();
+                        row.setTranslationY(0);
+                        row.setAlpha(1f);
+                        var target = index;
+                        for (var i = 0; i < list.getChildCount(); i++) {
+                            var other = list.getChildAt(i);
+                            if (center >= other.getTop() && center <= other.getBottom()) target = i;
+                        }
+                        if (center < 0) target = 0;
+                        if (center > list.getHeight()) target = list.getChildCount() - 1;
+                        move(index, target);
+                    }
+                    return true;
+            }
+            return true;
         }
     }
 }

@@ -144,6 +144,28 @@ public class InstanceFormat {
         return scheme + inst + tail;
     }
 
+    /**
+     * The link before being redirected to this instance, or null if [url] is not what this instance gives
+     * for a link of [source]. Works for domain swap and append mode (templates can not be reversed)
+     */
+    public static String original(String url, String source, String instance) {
+        var spec = instance.trim();
+        String candidate;
+        if (spec.startsWith("+")) {
+            var prefix = spec.substring(1).trim();
+            if (!prefix.contains("://")) prefix = "https://" + prefix;
+            if (!url.startsWith(prefix) || url.length() == prefix.length()) return null;
+            candidate = url.substring(prefix.length());
+        } else if (spec.contains("{")) {
+            return null;
+        } else {
+            candidate = redirect(url, source);
+        }
+        if (candidate == null || hostOf(candidate) == null) return null;
+        var again = redirect(candidate, instance);
+        return again != null && again.equals(url) && !candidate.equals(url) ? candidate : null;
+    }
+
     /** Append mode: prefix + the original url (the prefix gets "https://" if it has no scheme) */
     public static String append(String url, String prefix) {
         if (!prefix.contains("://")) prefix = "https://" + prefix;
