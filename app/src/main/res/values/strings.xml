@@ -536,7 +536,7 @@ This is an advanced version of the 'Queries Remover' module."</string>
 
     <!-- Templates module -->
     <string name="mTpl_name">Link templates</string>
-    <string name="mTpl_desc" formatted="false">Fixed link parts with variable parts. Write the variables between braces: https://www.youtube.com/watch?v={id}. Use {name:enc} to percent-encode what you type.</string>
+    <string name="mTpl_desc" formatted="false">Link templates with variables in braces, like https://example.com/search?q={q} ({q:enc} encodes it). In the link window, type a word in the main box and press a template: it fills the variable and builds the link. Here: swipe a row to the right to edit it, long press and move it to sort.</string>
     <string name="mTpl_nameHint">Name</string>
     <string name="mTpl_patternHint">Template (https://site.com/{id})</string>
     <string name="mTpl_apply">Build link</string>
@@ -585,4 +585,14 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="theme_fontError">Could not read the font</string>
     <string name="theme_fontRestart">Default font restored (fully applied the next time a screen opens)</string>
     <string name="mTpl_addFirst">＋ Add a link template</string>
+    <string name="mTpl_save">Save</string>
+    <string name="mTpl_cancel">Cancel</string>
+    <string name="mInst_prev">Previous instance</string>
+    <string name="mInst_next">Next instance</string>
+    <string name="mInst_on" formatted="false">%1$s (%2$d/%3$d)</string>
+    <string name="mInst_history">Last redirected links</string>
+    <string name="mInst_historyEmpty">None yet. Every redirection is kept here, in case an instance is down and you need the original link.</string>
+    <string name="mInst_copyOriginal">Copy original link</string>
+    <string name="mInst_openOriginal">Open original link</string>
+    <string name="mInst_copied">Original link copied</string>
 </resources>

@@ -75,8 +75,8 @@ public class ShortcutsActivity extends Activity {
         var links = getLinksFromClipboard();
         switch (links.size()) {
             case 0:
-                // no links, notify
-                Toast.makeText(this, R.string.noLinks, Toast.LENGTH_SHORT).show();
+                // no links on the clipboard: open the window anyway, empty, so a link can be typed
+                open("");
                 finish();
                 break;
             case 1:

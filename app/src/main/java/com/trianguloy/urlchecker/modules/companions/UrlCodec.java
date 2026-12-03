@@ -62,6 +62,13 @@ public class UrlCodec {
 
     /** @param extensions file extensions whose dot is removed (only at the end of the path) */
     public static String encode(String url, List<String> removals, List<String> extensions) {
+        return encode(url, removals, extensions, new ArrayList<>());
+    }
+
+    /**
+     * @param keepTlds domain endings (like ".net") that are not removed, only their dot: example.net -> examplenet
+     */
+    public static String encode(String url, List<String> removals, List<String> extensions, List<String> keepTlds) {
         var scheme = "";
         var rest = url;
         // scheme
@@ -102,7 +109,36 @@ public class UrlCodec {
             }
         }
 
+        host = dropTldDot(host, keepTlds);
         return escape(scheme + userinfo + host + port + dropExtensionDot(tail, extensions));
+    }
+
+    /** "example.net" -> "examplenet" (longest matching ending first) */
+    private static String dropTldDot(String host, List<String> keepTlds) {
+        String best = null;
+        for (var tld : keepTlds) {
+            var t = tld.trim();
+            if (t.length() < 2 || !t.startsWith(".")) continue;
+            if (host.length() > t.length() && endsWithIgnoreCase(host, t) && (best == null || t.length() > best.length())) best = t;
+        }
+        if (best == null) return host;
+        return host.substring(0, host.length() - best.length()) + best.substring(1);
+    }
+
+    /** "examplenet" -> "example.net" (the ending must be a known one, and not already have its dot) */
+    private static String restoreTldDot(String host, List<String> keepTlds) {
+        String best = null;
+        for (var tld : keepTlds) {
+            var t = tld.trim();
+            if (t.length() < 2 || !t.startsWith(".")) continue;
+            var ext = t.substring(1);
+            if (host.length() > ext.length() && endsWithIgnoreCase(host, ext)
+                    && host.charAt(host.length() - ext.length() - 1) != '.'
+                    && (best == null || t.length() > best.length())) best = t;
+        }
+        if (best == null) return host;
+        var cut = host.length() - (best.length() - 1);
+        return host.substring(0, cut) + "." + host.substring(cut);
     }
 
     /** "/a/file.html?x=1" -> "/a/filehtml?x=1" */
@@ -158,6 +194,10 @@ public class UrlCodec {
     }
 
     public static String decode(String text, List<String> extensions) {
+        return decode(text, extensions, new ArrayList<>());
+    }
+
+    public static String decode(String text, List<String> extensions, List<String> keepTlds) {
         var sb = new StringBuilder();
         var i = 0;
         while (i < text.length()) {
@@ -186,6 +226,11 @@ public class UrlCodec {
             var head = hasScheme ? decoded.substring(0, schemeEnd + 3) : "";
             var body = hasScheme ? decoded.substring(schemeEnd + 3) : decoded;
             var slash = body.indexOf('/');
+            // the host: the dot of its ending
+            var hostEnd = indexOfAny(body, "/?#:", 0);
+            if (hostEnd == -1) hostEnd = body.length();
+            body = restoreTldDot(body.substring(0, hostEnd), keepTlds) + body.substring(hostEnd);
+            slash = body.indexOf('/');
             // never inside the host
             if (slash != -1) {
                 body = body.substring(0, slash) + restoreExtensionDot(body.substring(slash), extensions);
