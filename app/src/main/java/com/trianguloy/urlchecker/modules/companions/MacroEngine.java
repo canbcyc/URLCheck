@@ -37,6 +37,17 @@ public class MacroEngine {
 
         /** parts removed when encoding */
         List<String> encodeParts();
+
+        /** the address the site redirects this url to (network, blocking), or the same url if it does not redirect */
+        default String follow(String url) {
+            return url;
+        }
+    }
+
+    /** true if some step needs the network (it must run in the background) */
+    public static boolean needsNetwork(String steps) {
+        for (var line : steps.split("\\r?\\n")) if (line.trim().toLowerCase(Locale.ROOT).startsWith("follow-redirect")) return true;
+        return false;
     }
 
     private static final Pattern SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*://");
@@ -165,6 +176,8 @@ public class MacroEngine {
                 return hooks == null ? url : UrlCodec.encode(url, hooks.encodeParts());
             case "instance":
                 return hooks == null ? url : hooks.instance(url);
+            case "follow-redirect":
+                return hooks == null ? url : hooks.follow(url);
             default:
                 throw new IllegalArgumentException("unknown command");
         }
@@ -360,9 +373,9 @@ public class MacroEngine {
     };
 
     /**
-     * Steps of a whole recording (every link that was shown, in order). Transitions that can not be reproduced
-     * (like a redirect found on the network) are not part of the macro: it starts at the first one that can.
-     * Result: {link where the macro starts, steps} or null if nothing could be recorded
+     * Steps of a whole recording (every link that was shown, in order). A change that the link itself does not
+     * explain (the redirect found with "Check") becomes a follow-redirect step.
+     * Result: {first link of the recording, steps} or null if nothing could be recorded
      */
     public static String[] inferChain(List<String> urls) {
         String start = null;
@@ -370,10 +383,8 @@ public class MacroEngine {
         for (var i = 1; i < urls.size(); i++) {
             var step = infer(urls.get(i - 1), urls.get(i));
             if (step == null) {
-                // the chain breaks here: start over from this link
-                start = null;
-                steps.setLength(0);
-                continue;
+                // not something the link itself explains: it came from the network ("Check" -> the redirected link)
+                step = "follow-redirect";
             }
             if (step.isEmpty()) continue;
             if (start == null) start = urls.get(i - 1);
