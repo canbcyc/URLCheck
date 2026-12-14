@@ -87,6 +87,25 @@ public class MacrosModule extends AModuleData {
             }
 
             @Override
+            public String follow(String url) {
+                java.net.HttpURLConnection conn = null;
+                try {
+                    conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(com.trianguloy.urlchecker.utilities.methods.HttpUtils.CONNECT_TIMEOUT);
+                    conn.setReadTimeout(com.trianguloy.urlchecker.utilities.methods.HttpUtils.CONNECT_TIMEOUT);
+                    conn.getResponseCode();
+                    var location = conn.getHeaderField("Location");
+                    return location == null ? url : new java.net.URL(new java.net.URL(url), location).toExternalForm();
+                } catch (Exception e) {
+                    // no network or no answer: the macro continues with the same link
+                    return url;
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+
+            @Override
             public List<String> encodeParts() {
                 return com.trianguloy.urlchecker.modules.companions.UrlCodec.clean(CodecModule.CHECKED_PREF(cntx).get());
             }
@@ -146,7 +165,8 @@ class MacrosDialog extends AModuleDialog {
         var url = urlData.url;
         var hooks = MacrosModule.hooks(getActivity());
         for (var macro : MacrosModule.load(getActivity())) {
-            if (!macro.auto || !MacroEngine.matches(macro.match, url)) continue;
+            // macros that use the network only run with their button
+            if (!macro.auto || MacroEngine.needsNetwork(macro.steps) || !MacroEngine.matches(macro.match, url)) continue;
             if (url.equals(lastOutput.get(macro.name))) continue;
             var result = MacroEngine.apply(url, macro.steps, hooks);
             lastOutput.put(macro.name, result);
@@ -170,8 +190,23 @@ class MacrosDialog extends AModuleDialog {
             button.setMinWidth(0);
             button.setText("▶ " + macro.name);
             button.setOnClickListener(v -> {
-                var result = MacroEngine.apply(getUrl(), macro.steps, hooks);
-                if (!result.equals(getUrl())) setUrl(new UrlData(result));
+                var start = getUrl();
+                if (!MacroEngine.needsNetwork(macro.steps)) {
+                    var result = MacroEngine.apply(start, macro.steps, hooks);
+                    if (!result.equals(start)) setUrl(new UrlData(result));
+                    return;
+                }
+                // uses the network: in the background
+                button.setEnabled(false);
+                button.setText("… " + macro.name);
+                new Thread(() -> {
+                    var result = MacroEngine.apply(start, macro.steps, hooks);
+                    getActivity().runOnUiThread(() -> {
+                        button.setEnabled(true);
+                        button.setText("▶ " + macro.name);
+                        if (!result.equals(getUrl())) setUrl(new UrlData(result));
+                    });
+                }).start();
             });
             buttons.addView(button, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
